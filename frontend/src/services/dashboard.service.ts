@@ -5,7 +5,6 @@ import type {
   DashboardSummary,
   MonthlyTrendItem,
 } from "../types/dashboard";
-import type { Transaction } from "../types/transaction";
 
 export const dashboardService = {
   getSummary: async () => {
@@ -21,13 +20,6 @@ export const dashboardService = {
       {
         params: { month, year },
       }
-    );
-    return res.data.data;
-  },
-
-  getRecentTransactions: async () => {
-    const res = await api.get<ApiResponse<Transaction[]>>(
-      "/dashboard/recent-transactions"
     );
     return res.data.data;
   },

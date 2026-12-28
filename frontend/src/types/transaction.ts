@@ -1,7 +1,7 @@
 import type { Account } from "./account";
 import type { Category } from "./category";
 
-export type TransactionType = "INCOME" | "EXPENSE";
+type TransactionType = "INCOME" | "EXPENSE";
 
 export interface Transaction {
   id: string;
@@ -33,7 +33,7 @@ export interface CreateTransactionPayload {
 
 export type UpdateTransactionPayload = Partial<CreateTransactionPayload>;
 
-export interface DuplicateGroup {
+interface DuplicateGroup {
   groupKey: string;
   date: string;
   amount: number;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Pencil, Trash2, Plus, Calendar } from "lucide-react";
 import { Card } from "../ui/Card";
 import { formatCurrency, monthName } from "../../utils/formatters";
@@ -43,10 +43,10 @@ export const BudgetCard = ({
   globalYearFilter,
 }: BudgetCardProps) => {
   // Sort budgets by year descending, then month descending
-  const sortedBudgets = [...budgets].sort((a, b) => {
-    if (a.year !== b.year) return b.year - a.year;
-    return b.month - a.month;
-  });
+  const sortedBudgets = useMemo(
+    () => [...budgets].sort((a, b) => b.year - a.year || b.month - a.month),
+    [budgets]
+  );
 
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -64,28 +64,13 @@ export const BudgetCard = ({
     ) ||
     sortedBudgets[0];
 
-  const [selectedId, setSelectedId] = useState<string>(targetBudget?.id ?? "");
+  const targetId = targetBudget?.id ?? "";
+  const [selectedId, setSelectedId] = useState(targetId);
 
-  // Keep selectedId in sync when user clicks a top Focus Month pill or data reloads
+  // Re-sync when the focus month or budget data changes.
   useEffect(() => {
-    if (globalMonthFilter && globalYearFilter) {
-      const match = sortedBudgets.find(
-        (b) => b.month === globalMonthFilter && b.year === globalYearFilter
-      );
-      if (match) {
-        setSelectedId(match.id);
-        return;
-      }
-    }
-    const currentMatch = sortedBudgets.find(
-      (b) => b.month === currentMonth && b.year === currentYear
-    );
-    if (currentMatch) {
-      setSelectedId(currentMatch.id);
-    } else if (sortedBudgets[0]) {
-      setSelectedId(sortedBudgets[0].id);
-    }
-  }, [globalMonthFilter, globalYearFilter, budgets]);
+    setSelectedId(targetId);
+  }, [targetId, sortedBudgets]);
 
   const activeBudget =
     sortedBudgets.find((b) => b.id === selectedId) || sortedBudgets[0];

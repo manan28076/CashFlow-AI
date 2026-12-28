@@ -7,7 +7,7 @@ const getBaseUrl = () => {
   return import.meta.env.VITE_API_BASE_URL || "https://cashflow-ai-oz1i.onrender.com/api";
 };
 
-export const api = axios.create({
+const api = axios.create({
   baseURL: getBaseUrl(),
   headers: {
     "Content-Type": "application/json",

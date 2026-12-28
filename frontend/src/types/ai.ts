@@ -41,12 +41,6 @@ export interface HealthResult {
   advice: string;
 }
 
-export interface AskResult {
-  question: string;
-  sql: string;
-  rows: Record<string, unknown>[];
-}
-
 export interface ChatResult {
   intent: "DATA_QUERY" | "GENERAL_ADVICE";
   sql?: string;

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
-import type { Theme } from "../contexts/ThemeContext";
+import type { Theme } from "../contexts/theme-context";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { cn } from "../utils/cn";
@@ -65,7 +65,7 @@ export const Settings = () => {
     duplicateWarnings: true,
   });
 
-  const fetchSubscriptionData = async () => {
+  const fetchSubscriptionData = useCallback(async () => {
     try {
       setIsLoadingSubscription(true);
       const data = await paymentService.getSubscription();
@@ -76,16 +76,16 @@ export const Settings = () => {
         daysRemaining: data?.daysRemaining || 0,
         payments: data?.payments || [],
       });
-    } catch (err) {
-      console.warn("Could not fetch latest subscription data:", err);
+    } catch {
+      console.warn("Could not fetch latest subscription data.");
     } finally {
       setIsLoadingSubscription(false);
     }
-  };
+  }, [updateUser]);
 
   useEffect(() => {
     fetchSubscriptionData();
-  }, []);
+  }, [fetchSubscriptionData]);
 
   const handleLogout = () => {
     logout();
@@ -828,9 +828,8 @@ export const Settings = () => {
                               const { generateTaxInvoicePDF } = await import("../utils/invoiceGenerator");
                               generateTaxInvoicePDF(p, user);
                               toast.success(`Tax Invoice INV-${p.id.slice(-6).toUpperCase()} downloaded!`);
-                            } catch (err: any) {
+                            } catch {
                               toast.error("Failed to generate PDF receipt");
-                              console.error(err);
                             }
                           }}
                           className="inline-flex items-center gap-1 text-orange-600 dark:text-blue-400 hover:underline font-semibold"

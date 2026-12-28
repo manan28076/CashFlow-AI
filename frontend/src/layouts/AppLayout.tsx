@@ -3,7 +3,7 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { TopNavbar } from "../components/layout/TopNavbar";
 import { MobileNav } from "../components/layout/MobileNav";
-import { useAudit } from "../contexts/AuditContext";
+import { useAudit } from "../hooks/useAudit";
 import { useTheme } from "../hooks/useTheme";
 import { cn } from "../utils/cn";
 import "./Workspace.css";

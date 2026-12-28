@@ -164,7 +164,7 @@ export const LandingPage = () => {
       await loginWithDemo();
       toast.success("Welcome to Demo Mode!", { id: "demo-loading" });
       navigate("/dashboard");
-    } catch (e) {
+    } catch {
       toast.error("Failed to load demo account", { id: "demo-loading" });
     }
   };

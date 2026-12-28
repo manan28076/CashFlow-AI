@@ -85,7 +85,7 @@ export const ChatBox = () => {
           },
         ]);
         return;
-      } catch (agentErr) {
+      } catch {
         // Fallback to existing chat endpoint (/api/ai/chat)
         const result = await aiService.chat(question);
         setMessages((prev) => [
