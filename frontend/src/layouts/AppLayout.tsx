@@ -17,8 +17,8 @@ export const AppLayout = () => {
       className={cn(
         "min-h-screen transition-colors duration-300",
         theme === "dark-blue"
-          ? "bg-[#080d1a] text-slate-100 bg-dark-blue-ledger selection:bg-blue-600/30 selection:text-blue-200"
-          : "bg-stone-100 text-stone-900 bg-ledger-grid selection:bg-orange-500/20 selection:text-orange-900"
+          ? "bg-[#080d1a] text-slate-100 selection:bg-blue-600/30 selection:text-blue-200"
+          : "bg-[#f7f8f4] text-stone-900 selection:bg-emerald-700/20 selection:text-emerald-900"
       )}
     >
       <TopNavbar onMenuClick={() => setMobileOpen(true)} />
@@ -48,7 +48,7 @@ export const AppLayout = () => {
         </div>
       )}
 
-      <main className="mx-auto max-w-7xl p-4 md:p-6">
+      <main className="mx-auto max-w-[1440px] p-4 md:px-8 md:py-8">
         <Outlet />
       </main>
     </div>
