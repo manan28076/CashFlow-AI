@@ -2,13 +2,12 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   ArrowLeftRight,
-  UploadCloud,
   Layers,
   PiggyBank,
   Sparkles,
   Settings,
   X,
-  Box,
+  Activity,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
 
@@ -30,21 +29,21 @@ export const MobileNav = ({ isOpen, onClose }: MobileNavProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex lg:hidden">
+    <div className="fixed inset-0 z-40 flex xl:hidden">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative flex w-64 flex-col bg-stone-950 p-3 shadow-xl">
+      <div className="relative flex w-64 flex-col bg-white p-4 shadow-xl dark:bg-stone-950">
         <div className="mb-4 flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-600 text-white">
-              <Box size={14} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#243d2b] text-white dark:bg-orange-600">
+              <Activity size={15} />
             </span>
-            <span className="font-display text-sm font-semibold text-white">
+            <span className="font-display text-sm font-semibold text-stone-900 dark:text-white">
               CashFlow AI
             </span>
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1.5 text-stone-400 hover:bg-stone-800"
+            className="rounded-md p-1.5 text-stone-600 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
             aria-label="Close menu"
           >
             <X size={20} />
@@ -60,7 +59,7 @@ export const MobileNav = ({ isOpen, onClose }: MobileNavProps) => {
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
                 isActive
                   ? "bg-orange-600 text-white"
-                  : "text-stone-400 hover:bg-stone-800 hover:text-white"
+                  : "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-white"
               )
             }
           >

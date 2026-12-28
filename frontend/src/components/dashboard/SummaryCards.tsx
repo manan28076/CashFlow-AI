@@ -133,7 +133,7 @@ export const SummaryCards = ({
 }: SummaryCardsProps) => {
   if (isLoading || !summary) {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-28 w-full rounded-2xl" />
         ))}
@@ -157,7 +157,7 @@ export const SummaryCards = ({
               "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs",
               "dark:border-blue-900/40 dark:bg-[#0f172a] dark:hover:border-blue-500/40 dark:shadow-md dark:shadow-blue-950/20",
               "transition-all duration-300 ease-out",
-              "hover:-translate-y-1.5 hover:shadow-xl hover:scale-[1.015] active:scale-[0.99]",
+              "hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none",
               card.borderColorHover,
               card.shadowHover,
               `hover:bg-gradient-to-br ${card.bgWashHover}`
@@ -166,7 +166,7 @@ export const SummaryCards = ({
             {/* Top Accent Stripe - Expands and glows on hover */}
             <div
               className={cn(
-                "absolute inset-x-0 top-0 h-1 bg-gradient-to-r transition-all duration-300 group-hover:h-1.5",
+                "absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r",
                 card.accentGradient
               )}
             />
@@ -174,14 +174,14 @@ export const SummaryCards = ({
             <div>
               {/* Header: Label + Animated Icon Pill */}
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 transition-colors group-hover:text-stone-700 dark:text-slate-400 dark:group-hover:text-slate-200">
+                <span className="text-xs font-medium text-stone-500 transition-colors group-hover:text-stone-700 dark:text-slate-400 dark:group-hover:text-slate-200">
                   {card.label}
                 </span>
 
                 <div
                   className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-xl border border-stone-200/50 shadow-2xs dark:border-blue-900/40",
-                    "transition-all duration-300 ease-out group-hover:rotate-6 group-hover:scale-110",
+                    "transition-colors duration-200",
                     card.iconBg,
                     card.iconColor,
                     card.iconHoverBg
@@ -219,7 +219,7 @@ export const SummaryCards = ({
                     </span>
                   </div>
                 ) : (
-                  <span className="font-numeric text-xl font-bold tracking-tight text-stone-900 transition-all duration-300 group-hover:scale-[1.03] group-hover:text-stone-950 dark:text-white dark:group-hover:text-white sm:text-2xl origin-left inline-block">
+                  <span className="font-sans tabular-nums text-xl font-bold tracking-tight text-stone-900 break-words dark:text-white sm:text-2xl">
                     {card.value}
                   </span>
                 )}

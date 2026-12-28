@@ -50,11 +50,11 @@ export const Dashboard = () => {
   const hasZeroTransactions = summary ? summary.totalIncome === 0 && summary.totalExpense === 0 : false;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 md:gap-7">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">Dashboard</h1>
-          <p className="text-sm text-stone-500 dark:text-slate-400">Your financial overview at a glance</p>
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-white">Dashboard</h1>
+          <p className="text-sm text-stone-500 dark:text-slate-400">Track your cash flow, balances, and monthly spending.</p>
         </div>
         <Link to="/import">
           <Button className="w-full sm:w-auto">
@@ -64,13 +64,12 @@ export const Dashboard = () => {
         </Link>
       </div>
 
-      {/* Quick Add Natural Language Box */}
-      <QuickAddBox onTransactionAdded={loadData} />
+      <SummaryCards summary={summary} isLoading={isLoading} budgetStatus={budgetStatus} />
 
       {/* Empty State Call-to-Action if 0 transactions */}
       {!isLoading && hasZeroTransactions && (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50/60 p-8 text-center sm:p-12">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-lg shadow-orange-600/30">
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-white dark:border-blue-800 dark:bg-[#0f172a] p-8 text-center sm:p-12">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#243d2b] text-white dark:bg-orange-600">
             <UploadCloud size={32} />
           </div>
           <h2 className="text-xl font-bold text-stone-900">No Transactions Yet</h2>
@@ -79,7 +78,7 @@ export const Dashboard = () => {
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link to="/import">
-              <Button className="bg-orange-600 px-6 py-3 text-base hover:bg-orange-700">
+              <Button className="px-6 py-3 text-base">
                 <UploadCloud size={18} />
                 Import Bank/UPI Statement
               </Button>
@@ -91,9 +90,9 @@ export const Dashboard = () => {
       {/* Proactive AI Intelligence Digest Card */}
       <NotificationCard />
 
-      <SummaryCards summary={summary} isLoading={isLoading} budgetStatus={budgetStatus} />
+      <QuickAddBox onTransactionAdded={loadData} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ExpenseByCategoryChart initialData={categoryData} isLoading={isLoading} />
         <IncomeExpenseChart data={trendData} isLoading={isLoading} />
       </div>
