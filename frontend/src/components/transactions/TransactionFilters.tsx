@@ -16,7 +16,7 @@ export const TransactionFilters = ({
   categories,
 }: TransactionFiltersProps) => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(180px,1fr)_180px_150px_180px] lg:items-end">
       <div className="relative flex-1">
         <Search
           size={16}
@@ -24,6 +24,7 @@ export const TransactionFilters = ({
         />
         <Input
           id="search"
+          aria-label="Search transactions"
           placeholder="Search by merchant or description"
           className="pl-9"
           value={filters.search ?? ""}
@@ -35,11 +36,12 @@ export const TransactionFilters = ({
 
       <Select
         id="categoryFilter"
+        aria-label="Filter by category"
         value={filters.categoryId ?? ""}
         onChange={(e) =>
           onChange({ ...filters, categoryId: e.target.value || undefined, page: 1 })
         }
-        className="sm:w-44"
+        className="w-full"
       >
         <option value="">All Categories</option>
         {categories.map((c) => (
@@ -51,6 +53,7 @@ export const TransactionFilters = ({
 
       <Select
         id="typeFilter"
+        aria-label="Filter by transaction type"
         value={filters.type ?? ""}
         onChange={(e) =>
           onChange({
@@ -59,7 +62,7 @@ export const TransactionFilters = ({
             page: 1,
           })
         }
-        className="sm:w-36"
+        className="w-full"
       >
         <option value="">All Types</option>
         <option value="INCOME">Income</option>
@@ -68,6 +71,7 @@ export const TransactionFilters = ({
 
       <Select
         id="sortBy"
+        aria-label="Sort transactions"
         value={`${filters.sortBy ?? "date"}-${filters.sortOrder ?? "desc"}`}
         onChange={(e) => {
           const [sortBy, sortOrder] = e.target.value.split("-") as [
@@ -76,7 +80,7 @@ export const TransactionFilters = ({
           ];
           onChange({ ...filters, sortBy, sortOrder, page: 1 });
         }}
-        className="sm:w-44"
+        className="w-full"
       >
         <option value="date-desc">Newest first</option>
         <option value="date-asc">Oldest first</option>

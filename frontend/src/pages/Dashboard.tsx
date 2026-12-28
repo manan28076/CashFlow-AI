@@ -53,7 +53,7 @@ export const Dashboard = () => {
     <div className="flex flex-col gap-6 md:gap-7">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-stone-900 dark:text-white">Dashboard</h1>
+          <h1 className="cf-page-title">Dashboard</h1>
           <p className="text-sm text-stone-500 dark:text-slate-400">Track your cash flow, balances, and monthly spending.</p>
         </div>
         <Link to="/import">

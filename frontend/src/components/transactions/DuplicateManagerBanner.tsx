@@ -1,10 +1,10 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { AlertTriangle, Copy, Trash2, CheckCircle2, ChevronRight, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, Copy, Trash2, CheckCircle2 } from "lucide-react";
 import { transactionService } from "../../services/transaction.service";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
-import type { DuplicateScanResult, DuplicateGroup } from "../../types/transaction";
+import type { DuplicateScanResult } from "../../types/transaction";
 
 interface DuplicateManagerBannerProps {
   duplicates: DuplicateScanResult | null;
@@ -19,7 +19,6 @@ export const DuplicateManagerBanner = ({
 }: DuplicateManagerBannerProps) => {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isCleaning, setIsCleaning] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<DuplicateGroup | null>(null);
 
   if (!duplicates || duplicates.totalRedundantTransactions === 0) {
     return null;
@@ -127,7 +126,6 @@ export const DuplicateManagerBanner = ({
             </p>
             <Button
               type="button"
-              size="sm"
               onClick={handleCleanAll}
               isLoading={isCleaning}
               className="shrink-0 text-xs bg-amber-600 hover:bg-amber-700 text-white ml-3"

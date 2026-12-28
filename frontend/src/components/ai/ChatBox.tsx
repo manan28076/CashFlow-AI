@@ -156,11 +156,11 @@ export const ChatBox = () => {
   };
 
   return (
-    <Card className="flex h-[560px] flex-col border border-stone-200/90 dark:border-blue-900/40 bg-white dark:bg-[#111c35] p-5 shadow-xs">
+    <Card className="flex h-[min(690px,74vh)] min-h-[460px] flex-col border border-stone-200/90 dark:border-blue-900/40 bg-white dark:bg-[#111c35] p-5 shadow-xs">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-stone-100 dark:border-slate-800/80 pb-3 mb-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white shadow-xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#243d2b] text-white dark:bg-blue-600 shadow-xs">
             <Sparkles size={16} />
           </div>
           <div>
@@ -191,7 +191,7 @@ export const ChatBox = () => {
       >
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
-            <div className="h-12 w-12 rounded-2xl bg-orange-50 dark:bg-orange-950/60 flex items-center justify-center text-orange-600 dark:text-orange-400 mb-3 shadow-2xs">
+            <div className="h-12 w-12 rounded-2xl bg-[#e8f1e8] dark:bg-blue-950/70 flex items-center justify-center text-[#243d2b] dark:text-blue-300 mb-3 shadow-2xs">
               <Bot size={26} />
             </div>
             <h4 className="text-sm font-semibold text-stone-800 dark:text-white mb-1">
@@ -206,7 +206,7 @@ export const ChatBox = () => {
                 <button
                   key={i}
                   onClick={() => sendMessage(prompt)}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 dark:border-blue-900/40 bg-stone-50/70 dark:bg-[#0c1426] p-2.5 text-left text-xs font-medium text-stone-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-blue-950/70 hover:border-orange-200 dark:hover:border-blue-700/60 hover:text-orange-950 dark:hover:text-white transition-all cursor-pointer group"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 dark:border-blue-900/40 bg-stone-50/70 dark:bg-[#0c1426] p-2.5 text-left text-xs font-medium text-stone-700 dark:text-slate-300 hover:bg-[#e8f1e8] dark:hover:bg-blue-950/70 hover:border-emerald-200 dark:hover:border-blue-700/60 hover:text-emerald-950 dark:hover:text-white transition-all cursor-pointer group"
                 >
                   <span className="line-clamp-1">{prompt}</span>
                   <ArrowRight
@@ -224,7 +224,7 @@ export const ChatBox = () => {
               className={cn("flex gap-2.5", m.role === "user" ? "justify-end" : "justify-start")}
             >
               {m.role === "assistant" && (
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-600 text-white shrink-0 mt-0.5 shadow-2xs">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#243d2b] text-white dark:bg-blue-600 shrink-0 mt-0.5 shadow-2xs">
                   <Bot size={15} />
                 </div>
               )}
@@ -232,11 +232,11 @@ export const ChatBox = () => {
                 className={cn(
                   "max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
                   m.role === "user"
-                    ? "bg-orange-600 text-white rounded-br-xs shadow-xs"
+                    ? "bg-[#243d2b] text-white dark:bg-blue-600 rounded-br-xs shadow-xs"
                     : "bg-stone-100 dark:bg-[#0c1426] text-stone-800 dark:text-slate-200 rounded-bl-xs border border-stone-200/60 dark:border-blue-900/40"
                 )}
               >
-                <div className="whitespace-pre-wrap">{m.content}</div>
+                <div className="whitespace-pre-wrap break-words">{m.content}</div>
 
                 {/* Collapsible Steps ("How I got this answer") */}
                 {m.steps && m.steps.length > 0 && (
@@ -365,7 +365,7 @@ export const ChatBox = () => {
 
         {isSending && (
           <div className="flex items-center gap-2.5 text-stone-500 dark:text-slate-400">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-600 text-white shrink-0 shadow-2xs">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#243d2b] text-white dark:bg-blue-600 shrink-0 shadow-2xs">
               <Bot size={15} />
             </div>
             <div className="flex items-center gap-2 text-xs font-medium">
@@ -381,16 +381,18 @@ export const ChatBox = () => {
         <div className="flex gap-2">
           <input
             type="text"
+            aria-label="Ask CashFlow AI"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about spending, budgets, forecasts, or add a transaction..."
             disabled={isSending}
-            className="flex-1 rounded-xl border border-stone-300 dark:border-blue-900/50 bg-stone-50/50 dark:bg-[#0c1426] px-4 py-2.5 text-xs text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-xl border border-stone-300 dark:border-blue-900/50 bg-stone-50/50 dark:bg-[#0c1426] px-4 py-2.5 text-xs text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-slate-500 focus:border-emerald-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/15 dark:focus:ring-blue-500/40 transition-all disabled:opacity-60"
           />
           <Button
             type="submit"
+            aria-label="Send message"
             disabled={!input.trim() || isSending}
-            className="bg-orange-600 hover:bg-orange-700 text-white px-4 shrink-0 rounded-xl cursor-pointer disabled:opacity-50"
+            className="px-4 shrink-0 rounded-xl cursor-pointer disabled:opacity-50"
           >
             {isSending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
           </Button>

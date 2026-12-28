@@ -1,0 +1,56 @@
+/* The signed-in workspace shares the public site's paper / forest identity,
+   while the existing dark-blue theme remains available. */
+.cf-workspace {
+  --workspace-accent: #243d2b;
+  --workspace-surface: #f7f8f4;
+  --workspace-focus: #357552;
+}
+html.dark .cf-workspace {
+  --workspace-accent: #60a5fa;
+  --workspace-surface: #080d1a;
+  --workspace-focus: #60a5fa;
+}
+.cf-workspace .cf-page-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.65rem, 3vw, 2rem);
+  font-weight: 720;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  color: #172019;
+  margin-bottom: .25rem;
+}
+html.dark .cf-workspace .cf-page-title { color: #f8fafc; }
+.cf-workspace :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--workspace-focus);
+  outline-offset: 3px;
+}
+.cf-workspace .cf-route { min-width: 0; animation: cf-workspace-enter .28s cubic-bezier(.22,1,.36,1) both; }
+.cf-workspace .cf-route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  color: #64706a;
+  font-size: .875rem;
+}
+.cf-loading-spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #c7d5cb;
+  border-top-color: var(--workspace-accent);
+  animation: cf-workspace-spin .72s linear infinite;
+}
+.cf-workspace-dialog::backdrop { background: #14251b80; backdrop-filter: blur(4px); }
+.cf-workspace-dialog[open] { animation: cf-workspace-enter .23s ease-out both; }
+@keyframes cf-workspace-enter { from { opacity: .3; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cf-workspace-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cf-workspace *, .cf-workspace *::before, .cf-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

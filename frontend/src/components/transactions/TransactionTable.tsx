@@ -33,9 +33,9 @@ export const TransactionTable = ({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-stone-200 dark:border-blue-900/40">
-      <table className="min-w-full divide-y divide-stone-200 dark:divide-slate-800 text-sm">
-        <thead className="bg-white dark:bg-[#0f172a] text-left text-xs uppercase tracking-wide text-stone-500 dark:text-slate-400">
+    <div className="overflow-x-auto rounded-xl border border-stone-200 dark:border-blue-900/40" role="region" aria-label="Transactions table" tabIndex={0}>
+      <table className="min-w-[720px] w-full divide-y divide-stone-200 dark:divide-slate-800 text-sm">
+        <thead className="bg-[#eff2ec] dark:bg-[#0f172a] text-left text-xs font-medium text-stone-500 dark:text-slate-400">
           <tr>
             <th className="px-4 py-3">Merchant</th>
             <th className="px-4 py-3">Category</th>
@@ -46,9 +46,9 @@ export const TransactionTable = ({
             <th className="px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-100 dark:divide-slate-800/80 bg-stone-50 dark:bg-[#111c35]">
+        <tbody className="divide-y divide-stone-100 dark:divide-slate-800/80 bg-white dark:bg-[#111c35]">
           {transactions.map((t) => (
-            <tr key={t.id} className="hover:bg-white/60 dark:hover:bg-blue-950/40 transition-colors">
+            <tr key={t.id} className="hover:bg-[#f2f5ef] dark:hover:bg-blue-950/40 transition-colors">
               <td className="px-4 py-3 font-medium text-stone-800 dark:text-white">
                 <div className="flex items-center gap-2">
                   {t.isAnomaly && (
@@ -62,7 +62,7 @@ export const TransactionTable = ({
               </td>
               <td
                 className={cn(
-                  "px-4 py-3 font-numeric font-semibold",
+                  "px-4 py-3 tabular-nums whitespace-nowrap font-semibold",
                   t.type === "INCOME" ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-rose-400"
                 )}
               >
@@ -87,14 +87,14 @@ export const TransactionTable = ({
                 <div className="flex justify-end gap-1">
                   <button
                     onClick={() => onEdit(t)}
-                    className="rounded-md p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-slate-400 dark:hover:bg-blue-950/60 dark:hover:text-blue-300 transition-colors"
+                    className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-slate-400 dark:hover:bg-blue-950/60 dark:hover:text-blue-300 transition-colors"
                     aria-label="Edit transaction"
                   >
                     <Pencil size={15} />
                   </button>
                   <button
                     onClick={() => onDelete(t.id)}
-                    className="rounded-md p-1.5 text-stone-500 hover:bg-red-600/15 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/60 dark:hover:text-red-400 transition-colors"
+                    className="rounded-lg p-2 text-stone-500 hover:bg-red-600/15 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/60 dark:hover:text-red-400 transition-colors"
                     aria-label="Delete transaction"
                   >
                     <Trash2 size={15} />

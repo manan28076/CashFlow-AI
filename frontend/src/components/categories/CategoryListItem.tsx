@@ -1,4 +1,4 @@
-import { Trash2, ArrowDownRight, ArrowUpRight, Tag } from "lucide-react";
+import { Trash2, ArrowDownRight, ArrowUpRight } from "lucide-react";
 import type { Category } from "../../types/category";
 import { cn } from "../../utils/cn";
 
