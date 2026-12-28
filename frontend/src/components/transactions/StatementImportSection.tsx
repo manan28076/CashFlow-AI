@@ -184,7 +184,7 @@ export const StatementImportSection = ({ onImportSuccess }: StatementImportSecti
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-100 dark:border-slate-800/80 pb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 shadow-2xs">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f1e8] text-[#243d2b] dark:bg-blue-950/70 dark:text-blue-300 shadow-2xs">
             <UploadCloud size={20} />
           </div>
           <div>
@@ -218,12 +218,12 @@ export const StatementImportSection = ({ onImportSuccess }: StatementImportSecti
                 {...getRootProps()}
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors md:p-8 ${
                   isDragActive
-                    ? "border-orange-500 bg-orange-50/50 dark:bg-orange-950/40"
-                    : "border-stone-300 dark:border-blue-900/60 hover:border-orange-400 dark:hover:border-blue-500 hover:bg-stone-50/50 dark:hover:bg-[#0c1426]"
+                    ? "border-emerald-700 bg-emerald-50/50 dark:border-blue-500 dark:bg-blue-950/40"
+                    : "border-stone-300 dark:border-blue-900/60 hover:border-emerald-600 dark:hover:border-blue-500 hover:bg-stone-50/50 dark:hover:bg-[#0c1426]"
                 }`}
               >
                 <input {...getInputProps()} />
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950/80 text-orange-600 dark:text-orange-400">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#e8f1e8] text-[#243d2b] dark:bg-blue-950/70 dark:text-blue-300">
                   <UploadCloud size={24} />
                 </div>
                 <p className="text-sm font-semibold text-stone-800 dark:text-white">

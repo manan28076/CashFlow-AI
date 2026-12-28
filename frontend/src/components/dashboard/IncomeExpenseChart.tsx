@@ -8,7 +8,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { BarChart3, TrendingUp, TrendingDown, ArrowUpRight } from "lucide-react";
+import { BarChart3, TrendingUp, TrendingDown } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Skeleton } from "../ui/Skeleton";
 import { EmptyState } from "../ui/EmptyState";

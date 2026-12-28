@@ -12,12 +12,12 @@ export const AIAssistant = () => {
   const { isAuditing, auditResult, lastAuditedAt, startAudit, clearAudit } = useAudit();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6 md:gap-7">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="cf-page-title">
               AI Financial Copilot
             </h1>
             <span className="rounded-full bg-orange-100 dark:bg-orange-950/70 px-2 py-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/60">
@@ -29,11 +29,11 @@ export const AIAssistant = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
           <Button
             onClick={startAudit}
             disabled={isAuditing}
-            className="gap-2 font-medium bg-orange-600 hover:bg-orange-700 shadow-xs"
+            className="gap-2 font-medium shadow-xs"
           >
             {isAuditing ? (
               <>
@@ -113,14 +113,14 @@ export const AIAssistant = () => {
 
       {/* Audit Banner when no audit has been run in this session */}
       {!auditResult && !isAuditing && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-dashed border-stone-300 dark:border-blue-900/60 bg-white/70 dark:bg-[#111c35]/80 p-5 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-stone-200 dark:border-blue-900/60 bg-white/70 dark:bg-[#111c35]/80 p-5 shadow-2xs">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f1e8] text-[#243d2b] dark:bg-blue-950/70 dark:text-blue-400 shrink-0">
               <ShieldCheck size={20} />
             </div>
             <div>
               <p className="text-sm font-semibold text-stone-900 dark:text-white">
-                Ready for your live financial health scan?
+                Run a financial health scan
               </p>
               <p className="text-xs text-stone-500 dark:text-slate-400">
                 Analyzes your latest transactions to calculate savings efficiency, budget discipline, and detect leaks.

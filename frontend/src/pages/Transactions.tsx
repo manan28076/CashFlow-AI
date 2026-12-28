@@ -136,7 +136,14 @@ export const Transactions = () => {
   const currentPage = filters.page ?? 1;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6 md:gap-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="cf-page-title">Transactions</h1>
+          <p className="text-sm text-stone-500 dark:text-slate-400">Import statements and manage your everyday income and expenses.</p>
+        </div>
+        <Button onClick={handleAdd}><Plus size={16} /> Add transaction</Button>
+      </div>
       {/* DUPLICATE TRANSACTIONS BANNER & RESOLVER */}
       <DuplicateManagerBanner
         duplicates={duplicates}
@@ -161,11 +168,11 @@ export const Transactions = () => {
       <Card className="flex flex-col gap-5 border border-stone-200/90 dark:border-blue-900/40 p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-100 dark:border-slate-800/80 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 shadow-2xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f1e8] text-[#243d2b] dark:bg-blue-950/70 dark:text-blue-300 shadow-2xs">
               <ArrowLeftRight size={20} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold text-stone-900 dark:text-white">All Transactions</h2>
                 <span className="rounded-full bg-stone-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-semibold text-stone-600 dark:text-slate-300">
                   Page {currentPage} of {totalPages || 1}
@@ -177,10 +184,6 @@ export const Transactions = () => {
             </div>
           </div>
 
-          <Button onClick={handleAdd} className="gap-2 font-medium self-start sm:self-auto">
-            <Plus size={16} />
-            Add Transaction
-          </Button>
         </div>
 
         <TransactionFilters filters={filters} onChange={setFilters} categories={categories} />

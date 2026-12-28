@@ -10,7 +10,6 @@ import {
 import { ChevronLeft, ChevronRight, Calendar, PieChart as PieIcon } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Skeleton } from "../ui/Skeleton";
-import { EmptyState } from "../ui/EmptyState";
 import { formatCurrency, monthName } from "../../utils/formatters";
 import { dashboardService } from "../../services/dashboard.service";
 import { cn } from "../../utils/cn";
@@ -326,7 +325,6 @@ export const ExpenseByCategoryChart = ({
             <ResponsiveContainer width="100%" height="100%">
               <PieChart onMouseLeave={() => setActiveIndex(null)}>
                 <Pie
-                  activeIndex={activeIndex ?? undefined}
                   activeShape={renderActiveShape}
                   data={items}
                   dataKey="amount"

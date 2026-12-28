@@ -38,14 +38,12 @@ export const NotificationCard = () => {
     return null;
   }
 
-  const latest = notifications[0];
-  const isUnread = !latest.readAt;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all dark:border-stone-800 dark:bg-stone-900">
-      <div className="flex items-center justify-between border-b border-stone-100 bg-gradient-to-r from-orange-50/50 to-amber-50/30 px-5 py-3.5 dark:border-stone-800 dark:from-stone-900 dark:to-stone-800">
+      <div className="flex items-center justify-between border-b border-stone-100 bg-[#eef3ec] px-5 py-3.5 dark:border-stone-800 dark:bg-stone-900">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600 text-white shadow-sm shadow-orange-600/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#243d2b] text-white dark:bg-blue-600">
             <Sparkles size={16} />
           </div>
           <div>

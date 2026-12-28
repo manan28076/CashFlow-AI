@@ -30,9 +30,9 @@ export const AIReport = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6 md:gap-7">
       <div>
-        <h1 className="text-2xl font-semibold text-stone-900">AI Report</h1>
+        <h1 className="cf-page-title">AI Report</h1>
         <p className="text-sm text-stone-500">Full breakdown of your latest statement analysis</p>
       </div>
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Pencil, Trash2, Plus, Calendar, AlertCircle } from "lucide-react";
+import { Pencil, Trash2, Plus, Calendar } from "lucide-react";
 import { Card } from "../ui/Card";
 import { formatCurrency, monthName } from "../../utils/formatters";
 import { cn } from "../../utils/cn";

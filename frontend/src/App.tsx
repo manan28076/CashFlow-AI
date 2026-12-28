@@ -1,25 +1,32 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./contexts/AuthContext";
 import { AuditProvider } from "./contexts/AuditContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AppLayout } from "./layouts/AppLayout";
-import { AuthLayout } from "./layouts/AuthLayout";
 
-import { Login } from "./pages/Login";
-import { Register } from "./pages/Register";
-import { Dashboard } from "./pages/Dashboard";
-import { Accounts } from "./pages/Accounts";
-import { Transactions } from "./pages/Transactions";
-import { Categories } from "./pages/Categories";
-import { Budget } from "./pages/Budget";
-import { AIAssistant } from "./pages/AIAssistant";
-import { AIReport } from "./pages/AIReport";
-import { Settings } from "./pages/Settings";
-import { Import } from "./pages/Import";
 import { NotFound } from "./pages/NotFound";
 import { LandingPage } from "./pages/LandingPage";
+
+const Dashboard = lazy(() => import("./pages/Dashboard").then((module) => ({ default: module.Dashboard })));
+
+const Accounts = lazy(() => import("./pages/Accounts").then((module) => ({ default: module.Accounts })));
+
+const Transactions = lazy(() => import("./pages/Transactions").then((module) => ({ default: module.Transactions })));
+
+const Categories = lazy(() => import("./pages/Categories").then((module) => ({ default: module.Categories })));
+
+const Budget = lazy(() => import("./pages/Budget").then((module) => ({ default: module.Budget })));
+
+const AIAssistant = lazy(() => import("./pages/AIAssistant").then((module) => ({ default: module.AIAssistant })));
+
+const AIReport = lazy(() => import("./pages/AIReport").then((module) => ({ default: module.AIReport })));
+
+const Settings = lazy(() => import("./pages/Settings").then((module) => ({ default: module.Settings })));
+
+const Import = lazy(() => import("./pages/Import").then((module) => ({ default: module.Import })));
 
 function App() {
   return (

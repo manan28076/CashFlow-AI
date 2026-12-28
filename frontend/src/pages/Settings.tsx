@@ -15,18 +15,12 @@ import {
   Sparkles,
   ArrowRight,
   X,
-  Building2,
-  Calendar,
-  Layers,
-  FileText,
-  BadgeCheck,
   Clock,
-  CheckCircle2,
-  AlertCircle,
   RefreshCw,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { useTheme, type Theme } from "../hooks/useTheme";
+import { useTheme } from "../hooks/useTheme";
+import type { Theme } from "../contexts/ThemeContext";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { cn } from "../utils/cn";
@@ -35,10 +29,9 @@ import {
   loadRazorpayScript,
   type SubscriptionPaymentRecord,
 } from "../services/payment.service";
-import { generateTaxInvoicePDF } from "../utils/invoiceGenerator";
 
 export const Settings = () => {
-  const { user, logout, updateUser, refreshUser } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -104,7 +97,7 @@ export const Settings = () => {
     toast.success(
       newTheme === "dark-blue"
         ? "Switched to Midnight Sapphire (Dark Blue) theme"
-        : "Switched to Classic Ledger (Light) theme",
+        : "Switched to Paper & Forest (Light) theme",
       { id: "theme-toast" }
     );
   };
@@ -222,7 +215,7 @@ export const Settings = () => {
       {/* PAGE HEADER */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">
+          <h1 className="cf-page-title">
             Settings & Preferences
           </h1>
           <p className="text-sm text-stone-500 dark:text-slate-400">
@@ -240,7 +233,7 @@ export const Settings = () => {
       {/* 1. USER PROFILE CARD */}
       <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20 font-bold text-xl">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#243d2b] dark:bg-blue-600 text-white font-bold text-xl">
             {user?.email ? user.email.charAt(0).toUpperCase() : <UserIcon size={24} />}
           </div>
           <div>
@@ -248,17 +241,16 @@ export const Settings = () => {
               <p className="text-base font-semibold text-stone-900 dark:text-white">
                 {user?.email || "User Account"}
               </p>
-              <BadgeCheck size={16} className="text-emerald-500" />
             </div>
             <p className="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
-              Member since {user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN") : "October 2026"}
+              {user?.createdAt ? "Member since " + new Date(user.createdAt).toLocaleDateString("en-IN") : "CashFlow account"}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-stone-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:text-slate-300">
-                Verified Account
+                Account profile
               </span>
               <span className="rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                Zero Duplicate Shield: Active
+                Duplicate detection available
               </span>
             </div>
           </div>
@@ -284,12 +276,14 @@ export const Settings = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* THEME 1: CLASSIC LEDGER (LIGHT) */}
-          <div
+          <button
+            type="button"
+            aria-pressed={theme === "light"}
             onClick={() => handleThemeChange("light")}
             className={cn(
-              "group relative cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 overflow-hidden",
+              "group relative cursor-pointer rounded-2xl border-2 p-5 text-left transition-colors duration-200 overflow-hidden",
               theme === "light"
-                ? "border-orange-500 bg-white shadow-lg shadow-orange-500/10 ring-2 ring-orange-500/20"
+                ? "border-emerald-700 bg-white ring-2 ring-emerald-700/15"
                 : "border-stone-200 bg-stone-50 hover:border-stone-300 dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-slate-700"
             )}
           >
@@ -299,7 +293,7 @@ export const Settings = () => {
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
                     theme === "light"
-                      ? "bg-orange-500 text-white shadow-sm"
+                      ? "bg-[#243d2b] text-white shadow-sm"
                       : "bg-stone-200 text-stone-700 dark:bg-slate-800 dark:text-slate-300"
                   )}
                 >
@@ -307,7 +301,7 @@ export const Settings = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
-                    Classic Ledger (Light)
+                    Paper & Forest (Light)
                     {theme === "light" && (
                       <span className="rounded-full bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300 text-[10px] font-bold px-2 py-0.5">
                         Active
@@ -315,7 +309,7 @@ export const Settings = () => {
                     )}
                   </h3>
                   <p className="text-xs text-stone-500 dark:text-slate-400 mt-0.5">
-                    Warm stone paper ledger with crisp contrast & orange accents
+                    Warm ivory background with forest-green accents
                   </p>
                 </div>
               </div>
@@ -324,7 +318,7 @@ export const Settings = () => {
                 className={cn(
                   "flex h-6 w-6 items-center justify-center rounded-full border transition-all",
                   theme === "light"
-                    ? "border-orange-500 bg-orange-500 text-white"
+                    ? "border-emerald-700 bg-[#243d2b] text-white"
                     : "border-stone-300 bg-white dark:border-slate-700 dark:bg-slate-800"
                 )}
               >
@@ -333,10 +327,10 @@ export const Settings = () => {
             </div>
 
             {/* Mini Visual Preview Mockup */}
-            <div className="mt-4 rounded-xl border border-stone-200/90 bg-stone-100 p-3 bg-ledger-grid shadow-inner">
+            <div className="mt-4 rounded-xl border border-stone-200/90 bg-[#f7f8f4] p-3 shadow-inner">
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-lg border border-stone-200 bg-white p-2 relative overflow-hidden shadow-2xs">
-                  <div className="h-1 bg-orange-500 absolute top-0 inset-x-0" />
+                  <div className="h-1 bg-[#243d2b] absolute top-0 inset-x-0" />
                   <div className="h-1.5 w-8 bg-stone-300 rounded mb-1" />
                   <div className="h-3 w-12 bg-stone-800 rounded font-bold" />
                 </div>
@@ -352,13 +346,15 @@ export const Settings = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </button>
 
           {/* THEME 2: MIDNIGHT SAPPHIRE (DARK BLUE) */}
-          <div
+          <button
+            type="button"
+            aria-pressed={theme === "dark-blue"}
             onClick={() => handleThemeChange("dark-blue")}
             className={cn(
-              "group relative cursor-pointer rounded-2xl border-2 p-5 transition-all duration-300 overflow-hidden",
+              "group relative cursor-pointer rounded-2xl border-2 p-5 text-left transition-colors duration-200 overflow-hidden",
               theme === "dark-blue"
                 ? "border-blue-500 bg-[#0f172a] shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/30"
                 : "border-stone-200 bg-stone-50 hover:border-blue-300 dark:border-slate-800 dark:bg-[#0c1322] dark:hover:border-slate-700"
@@ -423,12 +419,12 @@ export const Settings = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </button>
         </div>
       </div>
 
       {/* 3. PRICING & SUBSCRIPTION WALA SECTION */}
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6 md:gap-7">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-stone-900 dark:text-white flex items-center gap-2">
@@ -827,8 +823,9 @@ export const Settings = () => {
                       <td className="py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             try {
+                              const { generateTaxInvoicePDF } = await import("../utils/invoiceGenerator");
                               generateTaxInvoicePDF(p, user);
                               toast.success(`Tax Invoice INV-${p.id.slice(-6).toUpperCase()} downloaded!`);
                             } catch (err: any) {

@@ -1,7 +1,6 @@
 import api from "./api";
 import type { ApiResponse } from "../types/api";
 import type {
-  CategoryBreakdownItem,
   CategoryBreakdownResponse,
   DashboardSummary,
   MonthlyTrendItem,
