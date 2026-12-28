@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Modal } from "../ui/Modal";
 import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
@@ -26,8 +26,9 @@ export const BudgetFormModal = ({
   initialData,
   defaultCategoryId,
 }: BudgetFormModalProps) => {
-  const expenseCategories = categories.filter(
-    (c) => c.name !== "Salary" && c.name !== "Freelance" && c.name !== "Overall"
+  const expenseCategories = useMemo(
+    () => categories.filter((c) => c.name !== "Salary" && c.name !== "Freelance" && c.name !== "Overall"),
+    [categories]
   );
 
   const [form, setForm] = useState<CreateBudgetPayload>({
@@ -59,7 +60,7 @@ export const BudgetFormModal = ({
         setRepeatMonths(1);
       }
     }
-  }, [isOpen, initialData, defaultCategoryId, categories]);
+  }, [isOpen, initialData, defaultCategoryId, expenseCategories]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

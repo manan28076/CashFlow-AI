@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# CashFlow AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript, Vite, Tailwind CSS and Recharts power the public landing page and signed-in personal finance workspace.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use a Node.js version supported by Vite (22.12+ or 24+).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copy `.env.example` to `.env.local` and configure the API URL and Google OAuth client ID for your environment. Development defaults to `http://localhost:5000/api` (override with `VITE_DEV_API_URL`). Production uses `VITE_API_BASE_URL`. Never put server secrets in Vite environment variables: `VITE_*` values are exposed to the browser.
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run preview
+```
+
+## Structure
+
+- `src/pages/` — landing/authentication and lazy-loaded workspace routes
+- `src/components/` — shared controls and feature-specific components
+- `src/layouts/` — workspace navigation and common styling
+- `src/contexts/`, `src/hooks/` — shared session, theme and audit state
+- `src/services/` — API clients
+- `src/types/`, `src/utils/` — shared types and helpers
+
+The landing page handles both `/login` and `/register`. Legacy links to `/import` and `/categories` redirect to their respective transaction and account workspaces.

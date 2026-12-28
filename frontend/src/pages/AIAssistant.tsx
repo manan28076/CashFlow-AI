@@ -1,6 +1,6 @@
 import { Sparkles, RefreshCw, ShieldCheck, ArrowUpRight, Loader2, X, FileBarChart2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useAudit } from "../contexts/AuditContext";
+import { useAudit } from "../hooks/useAudit";
 import { InsightCard } from "../components/ai/InsightCard";
 import { BudgetAdviceCard } from "../components/ai/BudgetAdviceCard";
 import { FraudCard } from "../components/ai/FraudCard";

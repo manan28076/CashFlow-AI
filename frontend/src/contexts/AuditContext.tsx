@@ -1,18 +1,10 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { aiService } from "../services/ai.service";
 import type { LiveAuditResult } from "../types/ai";
 
-interface AuditContextType {
-  isAuditing: boolean;
-  auditResult: LiveAuditResult | null;
-  lastAuditedAt: string | null;
-  startAudit: () => Promise<void>;
-  clearAudit: () => void;
-}
-
-const AuditContext = createContext<AuditContextType | null>(null);
+import { AuditContext } from "./audit-context";
 
 export const AuditProvider = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
@@ -46,7 +38,6 @@ export const AuditProvider = ({ children }: { children: ReactNode }) => {
         toast.error("No transactions found. Add transactions or import a statement first!", {
           id: toastId,
         });
-        setIsAuditing(false);
         return;
       }
 
@@ -84,12 +75,4 @@ export const AuditProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </AuditContext.Provider>
   );
-};
-
-export const useAudit = () => {
-  const context = useContext(AuditContext);
-  if (!context) {
-    throw new Error("useAudit must be used within an AuditProvider");
-  }
-  return context;
 };

@@ -1,15 +1,6 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-export type Theme = "light" | "dark-blue";
-
-interface ThemeContextValue {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
-  isDark: boolean;
-}
-
-export const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+import { ThemeContext, type Theme } from "./theme-context";
 
 const THEME_STORAGE_KEY = "cashflow_theme";
 
@@ -54,7 +45,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         theme,
         setTheme,
         toggleTheme,
-        isDark: theme === "dark-blue",
       }}
     >
       {children}
