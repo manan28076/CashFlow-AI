@@ -30,11 +30,9 @@ Under section 115BAC, the revised slabs are established.`;
       assert.ok(body.includes("# Official Notification"));
     });
 
-    it("should provide graceful defaults when front-matter is absent", () => {
+    it("should reject documents without explicit source metadata", () => {
       const raw = "Direct text without any front matter.";
-      const { meta, body } = parseFrontMatter(raw);
-      assert.equal(meta.title, "Untitled Official Document");
-      assert.equal(body, "Direct text without any front matter.");
+      assert.throws(()=>parseFrontMatter(raw),/explicit source metadata/);
     });
   });
 
@@ -113,18 +111,10 @@ Under section 115BAC, the revised slabs are established.`;
       assert.equal(passed, false);
     });
 
-    it("should return explicit empty status when knowledge base has 0 chunks", async () => {
-      // searchTaxKnowledge against empty DB (or empty query)
-      const res = await searchTaxKnowledge("What is 80C limit?", {
-        userId: "test_user_id",
-      });
-
-      // Either empty or found depending on test DB state, but strictly handles empty
-      if (res.status === "empty") {
-        assert.match(res.message, /knowledge base is currently empty/i);
-        assert.deepEqual(res.chunks, []);
-        assert.equal(res.disclaimer, TAX_DISCLAIMER);
-      }
+    it("should require the financial year for year-sensitive tax questions", async () => {
+      const res = await searchTaxKnowledge("What is the 80C deduction limit?", { userId:"test_user_id" });
+      assert.equal(res.status,"needs_year");
+      assert.deepEqual(res.chunks,[]);
     });
 
     it("should always include the mandatory professional tax advice disclaimer", () => {

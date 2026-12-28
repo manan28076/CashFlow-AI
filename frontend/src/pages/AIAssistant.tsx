@@ -6,6 +6,7 @@ import { BudgetAdviceCard } from "../components/ai/BudgetAdviceCard";
 import { FraudCard } from "../components/ai/FraudCard";
 import { HealthCard } from "../components/ai/HealthCard";
 import { ChatBox } from "../components/ai/ChatBox";
+import { KnowledgeDocuments } from "../components/ai/KnowledgeDocuments";
 import { Button } from "../components/ui/Button";
 
 export const AIAssistant = () => {
@@ -147,6 +148,7 @@ export const AIAssistant = () => {
       )}
 
       {/* Interactive AI Chat Copilot (Full width) */}
+      <KnowledgeDocuments />
       <ChatBox />
     </div>
   );

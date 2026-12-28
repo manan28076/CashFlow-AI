@@ -490,3 +490,6 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 [⭐ Star this repository](https://github.com/manan28076/CashFlow-AI) • [🐛 Report a Bug](https://github.com/manan28076/CashFlow-AI/issues) • [💡 Request Feature](https://github.com/manan28076/CashFlow-AI/issues)
 
 </div>
+### Hybrid RAG knowledge workflow
+
+See [Hybrid RAG setup, architecture, security and deployment checks](docs/hybrid-rag.md) for public knowledge ingestion, private document indexing, pgvector configuration, evidence-only answers and the live evaluation command. The six-document starter corpus is in `backend/knowledge/in-tax`; run ingestion and validate the live provider/worker before deploying this feature.

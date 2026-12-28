@@ -20,7 +20,7 @@ async function main() {
   const result = await ingestKnowledgeDirectory(targetDir);
 
   if (result.status === "empty") {
-    console.log(`ℹ️ ${result.message}`);
+    console.log("No public documents found.");
     console.log("To add documents, place official tax markdown files in backend/knowledge/in-tax/");
     console.log("See backend/knowledge/in-tax/README.md for required front-matter specifications.");
     return;
@@ -33,6 +33,9 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("❌ Knowledge ingestion failed:", err);
-  process.exit(1);
+  console.error("Knowledge ingestion failed:", err.message);
+  process.exitCode = 1;
+}).finally(async () => {
+  await require("../src/modules/knowledge/knowledge.queue").close();
+  await require("../src/lib/prisma").$disconnect();
 });

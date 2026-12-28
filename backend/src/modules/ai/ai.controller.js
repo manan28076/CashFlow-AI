@@ -167,10 +167,11 @@ const getMetrics = asyncHandler(async (req, res) => {
 });
 
 const agent = asyncHandler(async (req, res) => {
-  const { message, conversationHistory } = agentQuerySchema.parse(req.body);
+  const { message, conversationHistory, mode } = agentQuerySchema.parse(req.body);
   const result = await handleAgentQuery({
     message,
     conversationHistory,
+    mode,
     userId: req.user.id,
   });
 

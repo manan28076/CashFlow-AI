@@ -20,7 +20,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { aiService } from "../../services/ai.service";
 import { cn } from "../../utils/cn";
-import type { AgentStep, PendingAiAction } from "../../types/ai";
+import type { AgentStep, PendingAiAction, RagMode, RagSource, VerifiedRecord } from "../../types/ai";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -31,6 +31,10 @@ interface ChatMessage {
   isDataQuery?: boolean;
   isError?: boolean;
   failedQuestion?: string;
+  mode?: RagMode;
+  sources?: RagSource[];
+  verifiedData?: VerifiedRecord[];
+  groundingStatus?: string;
 }
 
 const QUICK_PROMPTS = [
@@ -44,6 +48,7 @@ const QUICK_PROMPTS = [
 export const ChatBox = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
+  const [mode, setMode] = useState<RagMode>("auto");
   const [isSending, setIsSending] = useState(false);
   const [expandedSqlIdx, setExpandedSqlIdx] = useState<number | null>(null);
   const [expandedStepsIdx, setExpandedStepsIdx] = useState<number | null>(null);
@@ -56,7 +61,7 @@ export const ChatBox = () => {
     }
   }, [messages, isSending]);
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, requestMode: RagMode = mode) => {
     if (!text.trim() || isSending) return;
 
     const question = text.trim();
@@ -65,39 +70,26 @@ export const ChatBox = () => {
     setIsSending(true);
 
     // Format conversation history
-    const history = messages.slice(-6).map((m) => ({
+    const history = messages.filter(m => !m.groundingStatus).slice(-6).map((m) => ({
       role: m.role as "user" | "assistant",
       text: m.content,
     }));
 
     try {
-      // First try autonomous tool-calling agent endpoint (/api/ai/agent)
-      try {
-        const agentResult = await aiService.agent(question, history);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: agentResult.answer || "I analyzed your request and provided details above.",
-            steps: agentResult.steps,
-            pendingActions: agentResult.pendingActions,
-            isDataQuery: (agentResult.steps || []).some((s) => s.tool === "run_sql"),
-          },
-        ]);
-        return;
-      } catch {
-        // Fallback to existing chat endpoint (/api/ai/chat)
-        const result = await aiService.chat(question);
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: result.answer || "I reviewed your data and answered above.",
-            sql: result.sql,
-            isDataQuery: result.intent === "DATA_QUERY",
-          },
-        ]);
-      }
+      const agentResult = await aiService.agent(question, history, requestMode);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: agentResult.answer || "No verified answer was returned.",
+          steps: agentResult.steps,
+          pendingActions: agentResult.pendingActions,
+          sources: agentResult.sources,
+          groundingStatus: agentResult.groundingStatus,
+          verifiedData: agentResult.verifiedData,
+          isDataQuery: (agentResult.steps || []).some((s) => s.tool === "run_sql"),
+        },
+      ]);
     } catch (err) {
       let friendlyError = "Something went wrong. Please try again.";
       if (err instanceof Error) {
@@ -118,6 +110,7 @@ export const ChatBox = () => {
           content: friendlyError,
           isError: true,
           failedQuestion: question,
+          mode: requestMode,
         },
       ]);
     } finally {
@@ -184,6 +177,15 @@ export const ChatBox = () => {
         )}
       </div>
 
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+        <label htmlFor="rag-mode" className="font-medium text-stone-600 dark:text-slate-300">Search mode</label>
+        <select id="rag-mode" value={mode} onChange={e=>setMode(e.target.value as RagMode)} disabled={isSending}
+          className="rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0c1426] px-2.5 py-1.5 text-stone-800 dark:text-slate-200">
+          <option value="auto">Automatic</option><option value="knowledge">Verified knowledge</option><option value="documents">My documents</option><option value="hybrid">Records + knowledge</option>
+        </select>
+        <span className="text-stone-500 dark:text-slate-400">Knowledge answers show source excerpts; tax rules require a financial year.</span>
+      </div>
+
       {/* Messages stream */}
       <div
         ref={scrollRef}
@@ -237,6 +239,27 @@ export const ChatBox = () => {
                 )}
               >
                 <div className="whitespace-pre-wrap break-words">{m.content}</div>
+
+                {m.sources && m.sources.length > 0 && (
+                  <div className="mt-3 border-t border-stone-200 dark:border-slate-800 pt-2 space-y-2">
+                    <p className="text-xs font-semibold text-stone-700 dark:text-slate-200">Verified source excerpts</p>
+                    {m.sources.map((source,j)=>(
+                      <div key={source.chunkId+j} className="rounded-lg border border-stone-200 dark:border-slate-700 p-2 text-xs">
+                        {source.sourceUrl && /^https:\/\//.test(source.sourceUrl) ?
+                          <a href={source.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold underline break-words">[{j+1}] {source.title}</a> :
+                          <span className="font-semibold break-words">[{j+1}] {source.title} · Private document</span>}
+                        <p className="mt-1 text-stone-500 dark:text-slate-400">{source.financialYear==="General"?"General": "FY "+source.financialYear} · Chunk {source.chunkIndex+1} · {source.scope==="private"?"Uploaded":"Retrieved"} {source.retrievedOn.slice(0,10)}</p>
+                        <details className="mt-1"><summary className="cursor-pointer text-stone-600 dark:text-slate-300">Source context</summary><p className="mt-1 whitespace-pre-wrap break-words">{source.context}</p></details>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {m.verifiedData && m.verifiedData.length > 0 && (
+                  <details className="mt-3 text-xs border-t border-stone-200 dark:border-slate-800 pt-2">
+                    <summary className="cursor-pointer font-semibold">Actual database tool results ({m.verifiedData.length})</summary>
+                    {m.verifiedData.map((r,j)=><div key={j} className="my-2"><span className="font-medium">{r.tool}</span><pre className="overflow-x-auto rounded-lg p-2 whitespace-pre-wrap break-words bg-white dark:bg-[#111c35]">{JSON.stringify(r.data,null,2)}</pre></div>)}
+                  </details>
+                )}
 
                 {/* Collapsible Steps ("How I got this answer") */}
                 {m.steps && m.steps.length > 0 && (
@@ -345,7 +368,7 @@ export const ChatBox = () => {
 
                 {m.isError && m.failedQuestion && (
                   <button
-                    onClick={() => sendMessage(m.failedQuestion!)}
+                    onClick={() => sendMessage(m.failedQuestion!, m.mode)}
                     disabled={isSending}
                     className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-stone-900 text-stone-200 hover:text-white px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
                   >

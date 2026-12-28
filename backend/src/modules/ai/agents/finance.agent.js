@@ -14,6 +14,7 @@ const prisma = require("../../../lib/prisma");
 const { callGemini } = require("../services/gemini.service");
 const { executeHardenedSql } = require("../utils/sqlGuard");
 const { getBudgets } = require("../../budget/budget.service");
+const { getRagService, TAX_QUERY, DOC_QUERY, getYear } = require("../../knowledge/rag.service");
 const { getCategoryMap, resolveCategoryId } = require("../utils/categoryMap");
 
 // ==========================================
@@ -40,9 +41,9 @@ const ToolArgSchemas = {
     category: z.string().optional(),
     horizonDays: z.number().int().min(1).max(365).default(30),
   }),
-  search_tax_knowledge: z.object({
-    query: z.string().min(2),
-  }),
+  search_tax_knowledge: z.object({query: z.string().min(2).max(3000)}),
+  search_financial_knowledge: z.object({query: z.string().min(2).max(3000)}),
+  search_private_documents: z.object({query: z.string().min(2).max(3000)}),
   add_transaction: z.object({
     amount: z.number().positive(),
     type: z.enum(["INCOME", "EXPENSE"]).default("EXPENSE"),
@@ -115,6 +116,16 @@ const FUNCTION_DECLARATIONS = [
       },
       required: ["query"],
     },
+  },
+  {
+    name: "search_financial_knowledge",
+    description: "Search verified public financial education sources for definitions, budgeting and financial literacy.",
+    parametersJsonSchema: {type:"object",properties:{query:{type:"string"}},required:["query"]},
+  },
+  {
+    name: "search_private_documents",
+    description: "Search only the authenticated user's uploaded documents when the user asks about their files.",
+    parametersJsonSchema: {type:"object",properties:{query:{type:"string"}},required:["query"]},
   },
   {
     name: "add_transaction",
@@ -239,24 +250,20 @@ const executeSpendingForecast = async (args, userId) => {
   };
 };
 
-const executeSearchTaxKnowledge = async (args) => {
-  // Plugged into Phase 8 RAG engine if present; otherwise graceful notice
-  try {
-    const taxRag = require("../services/taxRag.service");
-    if (taxRag && typeof taxRag.searchTaxKnowledge === "function") {
-      return await taxRag.searchTaxKnowledge(args.query);
-    }
-  } catch (err) {
-    // Phase 8 not yet created
-  }
-  return {
-    status: "empty",
-    query: args.query,
-    message: "India tax knowledge base is currently empty. Please refer to ingested documents.",
-    chunks: [],
-  };
-};
-
+const RAG_TOOLS = new Set(["search_tax_knowledge","search_financial_knowledge","search_private_documents"]);
+const READ_TOOLS = new Set(["run_sql","get_budgets","get_spending_summary","forecast_spending"]);
+const WRITE_TOOLS = new Set(["add_transaction","create_budget"]);
+function knowledgeTool(question) {
+  return DOC_QUERY.test(question) ? "search_private_documents" : TAX_QUERY.test(question) ? "search_tax_knowledge" : "search_financial_knowledge";
+}
+async function getGroundedResult({tool,message,userId,query=message}) {
+  const scope = tool==="search_private_documents"?"private":"public";
+  const topic = tool==="search_tax_knowledge"?"tax":tool==="search_financial_knowledge"?"literacy":undefined;
+  // Preserve the original question and year. A model may propose a search phrase but cannot change access scope.
+  const originalYear=getYear(message);
+  const result=await getRagService().answer(query===message?message:message+"\nSearch terms: "+query.slice(0,500),{scope,topic,userId,financialYear:originalYear});
+  return {result,step:{tool,args:{scope,topic,financialYear:originalYear},summary:result.status+": "+result.sources.length+" validated evidence excerpts",latencyMs:result.latencyMs||0}};
+}
 // ==========================================
 // MAIN TOOL-CALLING AGENT LOOP
 // ==========================================
@@ -270,7 +277,7 @@ Critical Operating Guidelines:
 3. Write Safety: When the user asks to add a transaction or budget, call the appropriate write tool (add_transaction or create_budget). Note to the user that write operations require their manual confirmation before execution.
 4. Tool Selection: For general spending, category, or merchant queries (e.g., "How much did I spend?", "What is my biggest expense?", "Spending by category"), use get_spending_summary(from, to, groupBy) as it directly computes verified totals. If writing SQL with run_sql, use standard PostgreSQL dialect (e.g., DATE_TRUNC, CURRENT_DATE; never SQLite strftime). Once you receive the tool output with the relevant numbers, immediately synthesize your final answer and present it clearly to the user.
 5. Professional Style: Keep responses concise, well-structured with bullet points and bold financial figures in INR (₹).
-6. Tax Queries (RAG): When answering questions regarding Indian income tax, deductions, slabs, or compliance, call search_tax_knowledge. Answer strictly from retrieved chunk text. You MUST cite the title, sourceUrl, and financialYear of the chunks used. If sources are absent or the knowledge base is empty, say "Information not found in official tax sources". Always append: "Note: This information is for general educational purposes only and does not constitute professional tax advice."
+6. Knowledge: For external financial education call search_financial_knowledge; for tax rules call search_tax_knowledge; for user-uploaded files call search_private_documents. The server separately selects and validates source excerpts; tool outputs here contain only status and counts. Do not invent external facts. On queries combining records and knowledge, use the appropriate read-only database tools as well. Never request a write tool during a knowledge query.
 `.trim();
 
 /**
@@ -282,7 +289,7 @@ Critical Operating Guidelines:
  * @param {string} params.userId - Authenticated user ID (injected server-side)
  * @returns {Promise<{ answer: string, steps: Array<object>, pendingActions: Array<object> }>}
  */
-const runFinanceAgent = async ({ message, conversationHistory = [], userId }) => {
+const runFinanceAgent = async ({ message, conversationHistory = [], userId, mode = "auto" }) => {
   if (!userId) {
     throw new Error("Authentication required: userId must be provided server-side.");
   }
@@ -290,6 +297,29 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
   const startTime = Date.now();
   const steps = [];
   const pendingActions = [];
+  const groundedResults = [];
+  const verifiedData = [];
+  const retrievalByTool = new Map();
+  // Explicit document/knowledge mode bypasses the tool-calling model entirely; it cannot issue a write.
+  if (mode==="knowledge" || mode==="documents") {
+    const tool=mode==="documents"?"search_private_documents":TAX_QUERY.test(message)?"search_tax_knowledge":"search_financial_knowledge";
+    const {result,step}=await getGroundedResult({tool,message,userId});
+    return {answer:result.answer,steps:[step],pendingActions:[],groundingStatus:result.status,sources:result.sources,verifiedData:[]};
+  }
+  // Tax and personal-document questions fail closed even if the agent forgets to call retrieval.
+  const preflight = mode==="hybrid" || TAX_QUERY.test(message) || DOC_QUERY.test(message);
+  if (preflight) {
+    const tool=knowledgeTool(message);
+    const grounded=await getGroundedResult({tool,message,userId});
+    retrievalByTool.set(tool,grounded);
+    groundedResults.push(grounded.result);
+    steps.push(grounded.step);
+    // In automatic mode, a purely informational query need not run a tool loop.
+    if(mode!=="hybrid"&&!/\b(my|our|i|me|personal|spent|paid)\b/i.test(message)) {
+      return {answer:grounded.result.answer,steps,pendingActions:[],sources:grounded.result.sources,groundingStatus:grounded.result.status,verifiedData:[]};
+    }
+  }
+  const readOnly = mode==="hybrid" || preflight;
   let lastCallSignature = "";
   let totalPromptTokens = 0;
   let totalCompletionTokens = 0;
@@ -330,7 +360,7 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
         agentName: "finance_agent",
         contents,
         systemInstruction: SYSTEM_INSTRUCTION,
-        tools: [{ functionDeclarations: FUNCTION_DECLARATIONS }],
+        tools: [{ functionDeclarations: readOnly ? FUNCTION_DECLARATIONS.filter(t=>!WRITE_TOOLS.has(t.name)) : FUNCTION_DECLARATIONS }],
         userId,
       });
     } catch (err) {
@@ -362,7 +392,8 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
 
     const toolResponseParts = [];
 
-    // Process function calls
+    // Process function calls. Even if a model requests a write in a read-only turn, reject it.
+    const containsRag = functionCalls.some(c=>RAG_TOOLS.has(c.name));
     for (const call of functionCalls) {
       const toolName = call.name;
       const rawArgs = call.args || {};
@@ -383,6 +414,9 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
         // Validate arguments with Zod
         const schema = ToolArgSchemas[toolName];
         const validatedArgs = schema ? schema.parse(rawArgs) : rawArgs;
+        if (WRITE_TOOLS.has(toolName) && (readOnly || containsRag || groundedResults.length)) {
+          throw new Error("Writes are disabled for knowledge and hybrid queries.");
+        }
 
         switch (toolName) {
           case "run_sql": {
@@ -409,9 +443,18 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
             summary = `Forecast: projected ₹${toolResult.projectedSpending.toLocaleString("en-IN")} for ${validatedArgs.horizonDays || 30} days`;
             break;
           }
-          case "search_tax_knowledge": {
-            toolResult = await executeSearchTaxKnowledge(validatedArgs);
-            summary = `Tax search: ${toolResult.message || "Query processed"}`;
+          case "search_tax_knowledge":
+          case "search_financial_knowledge":
+          case "search_private_documents": {
+            // Document bytes never enter a tool-enabled model context.
+            let grounded=retrievalByTool.get(toolName);
+            if(!grounded) {
+              grounded=await getGroundedResult({tool:toolName,message,userId,query:validatedArgs.query});
+              retrievalByTool.set(toolName,grounded);
+              groundedResults.push(grounded.result);
+            }
+            toolResult={status:grounded.result.status,sourceCount:grounded.result.sources.length,message:grounded.result.message};
+            summary=grounded.step.summary;
             break;
           }
           case "add_transaction": {
@@ -489,6 +532,12 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
         summary = `Error: ${err.message}`;
       }
 
+      if (READ_TOOLS.has(toolName) && toolResult && !toolResult.error) {
+        // Serialize PostgreSQL bigint counts without precision loss.
+        toolResult=JSON.parse(JSON.stringify(toolResult,(_,v)=>typeof v==="bigint"?v.toString():v));
+        // Maintain actual tool output for a hybrid response, never trust model-generated numbers.
+        verifiedData.push({tool:toolName,data:toolResult});
+      }
       const toolLatency = Date.now() - toolStart;
       steps.push({
         tool: toolName,
@@ -515,7 +564,26 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId }) =>
     }
   }
 
-  const overallLatency = Date.now() - startTime;
+  // If the auto router returns factual prose without using any tool, do not use it as
+  // a knowledge answer. Route to retrieval; allow only narrow conversational greetings.
+  if (!groundedResults.length && !verifiedData.length && !pendingActions.length &&
+      !steps.length && !/^(hi|hello|hey|namaste|help|what can you do|who are you)[.!?\s]*$/i.test(message.trim())) {
+    const grounded=await getGroundedResult({tool:knowledgeTool(message),message,userId});
+    groundedResults.push(grounded.result);
+    steps.push(grounded.step);
+  }
+  if (groundedResults.length) {
+    // Deduplicate citations and construct one response from exact verified excerpts, not agent prose.
+    const sources=[];
+    for(const result of groundedResults)for(const source of result.sources) {
+      if(!sources.some(s=>s.chunkId===source.chunkId&&s.quote===source.quote)&&sources.length<8)sources.push(source);
+    }
+    const notices=[...new Set(groundedResults.filter(r=>r.status!=="grounded").map(r=>r.answer))];
+    const taxNotice=groundedResults.find(r=>r.disclaimer)?.disclaimer;
+    const text=[...sources.map((s,i)=>"["+ (i+1) +"] "+s.quote),...notices,...(taxNotice?[taxNotice]:[])].join("\n\n");
+    return {answer:text || "Insufficient evidence.",steps,pendingActions:[],sources,
+      groundingStatus:sources.length?"grounded":groundedResults[0].status,verifiedData};
+  }
 
   return {
     answer: finalAnswer || "Completed processing your financial request.",

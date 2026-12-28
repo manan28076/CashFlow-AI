@@ -90,6 +90,8 @@ const callGemini = async ({
   timeoutMs = AI_CALL_TIMEOUT_MS || 20000,
   maxRetries = 2,
   clientOverride, // Allows injecting mock in unit tests
+  allowFallback = true,
+  redactErrors = false,
 }) => {
   const client = clientOverride || ai;
   const startTime = Date.now();
@@ -124,7 +126,7 @@ const callGemini = async ({
     config.responseSchema = activeSchema;
   }
 
-  const candidateModels = model ? [model, ...MODELS.filter((m) => m !== model)] : MODELS;
+  const candidateModels = allowFallback ? (model ? [model, ...MODELS.filter((m) => m !== model)] : MODELS) : [model || MODELS[0]];
 
   // Validation & Retry Loop
   while (retries <= maxRetries) {
@@ -145,15 +147,16 @@ const callGemini = async ({
         });
 
         // Enforce per-call timeout
+        let timeoutId;
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => {
+          timeoutId = setTimeout(() => {
             const err = new Error(`AI call timed out after ${timeoutMs}ms (agent: ${agentName})`);
             err.name = "TimeoutError";
             reject(err);
           }, timeoutMs);
         });
 
-        const response = await Promise.race([callPromise, timeoutPromise]);
+        const response = await Promise.race([callPromise, timeoutPromise]).finally(()=>clearTimeout(timeoutId));
         rawResponse = response;
 
         if (response) {
@@ -164,7 +167,7 @@ const callGemini = async ({
         }
       } catch (err) {
         lastError = err;
-        console.warn(`[GeminiWrapper] Model ${m} failed for ${agentName}:`, err.message);
+        console.warn(`[GeminiWrapper] Model ${m} failed for ${agentName}:`, redactErrors ? err.name : err.message);
       }
     }
 
@@ -183,6 +186,7 @@ const callGemini = async ({
         retries,
       });
 
+      if(redactErrors) throw new Error("Evidence selection provider unavailable");
       handleAIError(lastError);
     }
 
@@ -294,6 +298,7 @@ const callGemini = async ({
     retries: maxRetries,
   });
 
+  if(redactErrors) throw new Error("Evidence selection did not return valid structured output");
   handleAIError(lastError);
 };
 
@@ -323,7 +328,7 @@ const askGeminiStructured = async ({ contents, jsonMode = true, temperature = 0,
  * Generate vector embeddings for text using the official Gemini embeddings API.
  * Automatically logs token usage and latency to AiCallLog for observability.
  */
-const embedText = async ({ text, model = "text-embedding-004", userId = null }) => {
+const embedText = async ({ text, model = "text-embedding-004", userId = null, outputDimensionality, taskType, agentName = "tax_embeddings" }) => {
   const startTime = Date.now();
   let embedding = [];
   let error = null;
@@ -332,11 +337,16 @@ const embedText = async ({ text, model = "text-embedding-004", userId = null }) 
     const res = await ai.models.embedContent({
       model,
       contents: text,
+      config: {
+        ...(outputDimensionality ? { outputDimensionality } : {}),
+        ...(taskType ? { taskType } : {}),
+        httpOptions: { timeout: AI_CALL_TIMEOUT_MS || 20000 },
+      },
     });
     embedding = res.embeddings?.[0]?.values || res.embedding?.values || [];
   } catch (err) {
     error = err;
-    console.error(`[GeminiWrapper] embedContent failed for model ${model}:`, err.message);
+    console.error(`[GeminiWrapper] embedContent failed for model ${model}:`, err.name);
   }
 
   const latencyMs = Date.now() - startTime;
@@ -344,7 +354,7 @@ const embedText = async ({ text, model = "text-embedding-004", userId = null }) 
 
   await logAiCall({
     userId,
-    agentName: "tax_embeddings",
+    agentName,
     model,
     promptTokens: tokenEst,
     completionTokens: 0,

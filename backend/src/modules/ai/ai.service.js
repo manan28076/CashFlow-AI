@@ -5,6 +5,7 @@ const { answerAgent } = require("./agents/answer.agent");
 const { unifiedAgent } = require("./agents/unified.agent");
 const { askGemini } = require("./services/gemini.service");
 const prisma = require("../../lib/prisma");
+const { executeHardenedSql } = require("./utils/sqlGuard");
 
 const testAI = async (transactions, userId) => {
   return runAI(transactions, userId);
@@ -12,7 +13,7 @@ const testAI = async (transactions, userId) => {
 
 const askQuestion = async (question, userId) => {
   const sql = await sqlAgent(question, userId);
-  const rows = await prisma.$queryRawUnsafe(sql);
+  const rows = await executeHardenedSql(sql,userId);
 
   return { question, sql, rows };
 };
@@ -22,6 +23,11 @@ const HELP_REGEX = /^(who\s+are\s+you|what\s+can\s+you\s+do|help|what\s+is\s+thi
 
 const chatWithAgent = async (message, userId) => {
   const cleanMsg = (message || "").trim();
+  const { TAX_QUERY,DOC_QUERY }=require("../knowledge/rag.service");
+  if (TAX_QUERY.test(cleanMsg)||DOC_QUERY.test(cleanMsg)) {
+    const result=await require("./agents/finance.agent").runFinanceAgent({message:cleanMsg,userId,mode:DOC_QUERY.test(cleanMsg)?"documents":"knowledge"});
+    return {intent:"GENERAL_ADVICE",answer:result.answer,sources:result.sources,groundingStatus:result.groundingStatus};
+  }
 
   // Fast path 1: Instant local greeting response (0 ms, 0 API latency)
   if (GREETINGS_REGEX.test(cleanMsg)) {
@@ -44,7 +50,7 @@ const chatWithAgent = async (message, userId) => {
 
   if (unified.intent === "DATA_QUERY" && unified.sql) {
     try {
-      const rows = await prisma.$queryRawUnsafe(unified.sql);
+      const rows = await executeHardenedSql(unified.sql,userId);
 
       // If query returned 0 rows, return immediate zero-wait explanation
       if (!rows || rows.length === 0) {
@@ -159,9 +165,9 @@ const getAIMetrics = async (userId, { days = 7 } = {}) => {
   };
 };
 
-const handleAgentQuery = async ({ message, conversationHistory, userId }) => {
+const handleAgentQuery = async ({ message, conversationHistory, userId, mode }) => {
   const { runFinanceAgent } = require("./agents/finance.agent");
-  return runFinanceAgent({ message, conversationHistory, userId });
+  return runFinanceAgent({ message, conversationHistory, userId, mode });
 };
 
 const handleConfirmAgentAction = async ({ actionId, cancel, userId }) => {
