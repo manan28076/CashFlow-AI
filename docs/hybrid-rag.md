@@ -36,7 +36,8 @@ Optional backend environment variables:
 | RAG_EMBEDDING_DIMENSIONS | 768; changing model or dimensions requires re-ingestion |
 | RAG_SIMILARITY_THRESHOLD | 0.50, calibrate using live evaluation |
 | RAG_PGVECTOR_ENABLED | false; enable only after extension setup |
-| RAG_REDIS_URL | optional Redis connection; falls back to REDIS_URL |
+| RAG_REDIS_URL | Redis connection; falls back to REDIS_URL; required for queued private indexing |
+| RAG_WORKER_IN_PROCESS | false; set true to run the indexing worker alongside the HTTP backend |
 | RAG_INLINE_INDEXING | false; set true **only** for local development without Redis |
 
 ### PostgreSQL vector search
@@ -45,11 +46,11 @@ For hosts supporting pgvector, run `scripts/enablePgvector.sql` as a DB role per
 
 ### Worker and PDF documents
 
-Set RAG_REDIS_URL (or REDIS_URL), then run as a separate process on the same DB:
+Set RAG_REDIS_URL (or REDIS_URL). For a small demo using one web service, set RAG_WORKER_IN_PROCESS=true and restart the backend. No additional worker service is required. The worker shares CPU/memory with the web service and stops when the service sleeps or restarts. Use a dedicated worker for continuous processing; leave the flag false and run as a separate process on the same DB:
 ```sh
 npm run worker:knowledge
 ```
-Worker jobs carry only DB document IDs; text is never stored in the Redis queue. Keep the worker active. On failure the document status is retryable. In local inline mode the upload waits for indexing. For PDF text extraction install Poppler's `pdftotext` executable on the backend host (not an LLM OCR parser). Text PDFs up to 50 pages, TXT, MD and CSV up to 2 MB/100,000 extracted characters are supported; scanned PDFs without text and encrypted PDFs are rejected. Private uploads are capped at 10 per authenticated owner, deduplicated by content and deleted with indexed chunks. If the embedding model changes, re-upload older private documents to reindex them.
+Use a Redis-compatible instance with the noeviction policy; a non-persistent cache may lose pending jobs on restart (affected pending documents may need deletion/re-upload). Worker jobs carry only DB document IDs; text is never stored in the Redis queue. Keep the worker active. On failure the document status is retryable. In local inline mode the upload waits for indexing. For PDF text extraction install Poppler's `pdftotext` executable on the backend host (not an LLM OCR parser). Text PDFs up to 50 pages, TXT, MD and CSV up to 2 MB/100,000 extracted characters are supported; scanned PDFs without text and encrypted PDFs are rejected. Private uploads are capped at 10 per authenticated owner, deduplicated by content and deleted with indexed chunks. If the embedding model changes, re-upload older private documents to reindex them.
 
 The UI asks for consent because document excerpts/text are sent to the configured AI provider for embedding and evidence selection. Do not upload unredacted sensitive documents. DB/provider encryption, retention and access policy must be configured for production. The app eliminates routine raw query logging, but database backups/provider handling are governed separately.
 

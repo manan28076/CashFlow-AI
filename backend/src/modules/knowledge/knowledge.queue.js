@@ -90,6 +90,8 @@ function startWorker() {
     (job) => getRagService().indexPrivate(job.data.docId),
     { connection: redis, concurrency: 2 },
   );
+  // BullMQ does not own the provided ioredis connection. Release it on close.
+  worker.once("closed", () => redis.disconnect());
   worker.on("error", () => console.error("[KnowledgeWorker] unavailable"));
   worker.on("failed", () =>
     console.error("[KnowledgeWorker] indexing attempt failed"),
