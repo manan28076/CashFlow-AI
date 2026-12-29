@@ -13,7 +13,7 @@ const {
   markNotificationAsRead,
 } = require("../src/modules/notification/notification.service");
 
-describe("Phase 6: Proactive Weekly Agent & Notifications", () => {
+describe("Proactive Weekly Agent & Notifications", () => {
   describe("A. Deterministic Budget Burn-Rate Calculation (Hand-Checked)", () => {
     it("should compute exact burn-rate percentages and assign ON_TRACK status", () => {
       // Math: Day 15 of 30 (50% elapsed). Budget 10,000, Spent 4,000 (40% burn rate).

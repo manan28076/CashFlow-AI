@@ -3,10 +3,9 @@ const assert = require("node:assert/strict");
 const {
   assertSafeSelect,
   buildScopedSql,
-  executeHardenedSql,
 } = require("../src/modules/ai/utils/sqlGuard");
 
-describe("Phase 4A: Hardened SQL Guard (27 Security Attack & Edge Cases)", () => {
+describe("Hardened SQL Guard (27 Security Attack & Edge Cases)", () => {
   const validCases = [
     {
       name: "Case 1: Standard SELECT on Transaction",

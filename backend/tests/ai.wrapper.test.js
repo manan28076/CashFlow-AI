@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { z } = require("zod");
 const { callGemini, calculateCost } = require("../src/modules/ai/services/gemini.service");
 
-describe("Phase 1: Central Gemini Wrapper, Validation & Observability", () => {
+describe("Central Gemini Wrapper, Validation & Observability", () => {
   it("should successfully parse and validate structured output on first attempt", async () => {
     const testSchema = z.object({
       category: z.string(),
@@ -13,7 +13,7 @@ describe("Phase 1: Central Gemini Wrapper, Validation & Observability", () => {
     // Mock Gemini client that returns valid JSON conforming to testSchema
     const mockClient = {
       models: {
-        generateContent: async ({ model, contents, config }) => {
+        generateContent: async ({ model: _model, contents: _contents, config }) => {
           assert.equal(config.responseMimeType, "application/json");
           assert.ok(config.responseSchema, "Schema should be passed to config");
 

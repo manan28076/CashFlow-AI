@@ -14,7 +14,7 @@ const parseGridStatement = async (buffer) => {
   let workbook;
   try {
     workbook = xlsx.read(buffer, { type: "buffer", cellDates: false });
-  } catch (err) {
+  } catch {
     throw new AppError("Failed to parse spreadsheet. Please ensure the file is a valid CSV or Excel file.", 400);
   }
 
@@ -66,7 +66,6 @@ Return strictly JSON matching this structure:
 
   const rawMapping = await askGeminiStructured({
     contents: [{ role: "user", parts: [{ text: promptText }] }],
-    jsonMode: true,
     temperature: 0,
   });
 
@@ -94,7 +93,7 @@ Return strictly JSON matching this structure:
           const d = String(parsedExcel.d).padStart(2, "0");
           return `${y}-${m}-${d}`;
         }
-      } catch (e) {}
+      } catch {}
     }
 
     // Match DD/MM/YYYY or DD-MM-YYYY

@@ -212,7 +212,7 @@ const updateTransaction = async (id, data, userId) => {
     include: { account: true, category: true },
   });
 
-  // Phase 2: Upsert MerchantRule with source=USER when user updates category (USER always overrides LLM)
+  // User category corrections override learned merchant rules.
   if (data.categoryId) {
     const rawMerchant = data.merchant !== undefined ? data.merchant : (transaction.merchant || transaction.description);
     const merchantKey = normalizeMerchant(rawMerchant);

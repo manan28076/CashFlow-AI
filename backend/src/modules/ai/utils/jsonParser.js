@@ -6,7 +6,7 @@ const safeParseJSON = (text) => {
       .trim();
 
     return JSON.parse(cleaned);
-  } catch (error) {
+  } catch {
     throw new Error("Invalid JSON returned by AI.");
   }
 };

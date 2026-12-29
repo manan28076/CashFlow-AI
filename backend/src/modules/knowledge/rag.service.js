@@ -318,7 +318,7 @@ function createRagService({
         });
       });
       return { status: "completed" };
-    } catch (e) {
+    } catch {
       await db.knowledgeDoc.updateMany({
         where: {
           id,
@@ -511,7 +511,7 @@ function createRagService({
           }),
         ),
       );
-    } catch (e) {
+    } catch {
       return response(
         "error",
         "Knowledge search is temporarily unavailable. No answer was generated.",

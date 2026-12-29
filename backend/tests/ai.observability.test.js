@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
-describe("Phase 7: End-to-End Observability & Architectural Hygiene", () => {
+describe("End-to-End Observability & Architectural Hygiene", () => {
   it("should ensure zero direct Gemini SDK instantiation or generateContent calls outside gemini.service.js", () => {
     const srcDir = path.resolve(__dirname, "../src");
 

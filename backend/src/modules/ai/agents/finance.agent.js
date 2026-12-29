@@ -17,9 +17,7 @@ const { getBudgets } = require("../../budget/budget.service");
 const { getRagService, TAX_QUERY, DOC_QUERY, getYear } = require("../../knowledge/rag.service");
 const { getCategoryMap, resolveCategoryId } = require("../utils/categoryMap");
 
-// ==========================================
 // CONSTANTS & TOOL DECLARATIONS
-// ==========================================
 
 const MAX_ITERATIONS = 6;
 const AGENT_TIMEOUT_MS = 60000;
@@ -159,9 +157,7 @@ const FUNCTION_DECLARATIONS = [
   },
 ];
 
-// ==========================================
 // DETERMINISTIC TOOL HANDLERS
-// ==========================================
 
 const executeSpendingSummary = async (args, userId) => {
   const { from, to, groupBy } = args;
@@ -264,9 +260,8 @@ async function getGroundedResult({tool,message,userId,query=message}) {
   const result=await getRagService().answer(query===message?message:message+"\nSearch terms: "+query.slice(0,500),{scope,topic,userId,financialYear:originalYear});
   return {result,step:{tool,args:{scope,topic,financialYear:originalYear},summary:result.status+": "+result.sources.length+" validated evidence excerpts",latencyMs:result.latencyMs||0}};
 }
-// ==========================================
+
 // MAIN TOOL-CALLING AGENT LOOP
-// ==========================================
 
 const SYSTEM_INSTRUCTION = `
 You are CashFlow AI's Financial Copilot with real-time verified access to the user's financial database.
@@ -592,9 +587,7 @@ const runFinanceAgent = async ({ message, conversationHistory = [], userId, mode
   };
 };
 
-// ==========================================
 // CONFIRMATION HANDLER (POST /api/ai/agent/confirm)
-// ==========================================
 
 const confirmPendingAction = async ({ actionId, cancel = false, userId }) => {
   if (!actionId || !userId) {
@@ -628,7 +621,7 @@ const confirmPendingAction = async ({ actionId, cancel = false, userId }) => {
   }
 
   if (cancel) {
-    const updated = await prisma.pendingAiAction.update({
+    await prisma.pendingAiAction.update({
       where: { id: actionId },
       data: { status: "CANCELLED" },
     });

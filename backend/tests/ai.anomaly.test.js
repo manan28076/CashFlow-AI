@@ -5,13 +5,11 @@ const {
   calculateMedian,
   calculateMAD,
   calculatePercentile,
-  MIN_CATEGORY_HISTORY,
-  MODIFIED_Z_SCORE_THRESHOLD,
 } = require("../src/modules/ai/utils/anomaly");
 const { fraudAgent } = require("../src/modules/ai/agents/fraud.agent");
 const geminiService = require("../src/modules/ai/services/gemini.service");
 
-describe("Phase 3: Hybrid Anomaly Detection & Robust Statistics", () => {
+describe("Hybrid Anomaly Detection & Robust Statistics", () => {
   describe("A. Mathematical Primitive Utilities", () => {
     it("should calculate correct median for odd and even length series", () => {
       // Odd: [10, 20, 30] -> 20

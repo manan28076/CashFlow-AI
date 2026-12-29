@@ -104,7 +104,7 @@ const authenticateWithGoogle = async (idToken) => {
       audience: GOOGLE_CLIENT_ID,
     });
     payload = ticket.getPayload();
-  } catch (error) {
+  } catch {
     throw new AppError("Invalid or expired Google token", 401);
   }
 

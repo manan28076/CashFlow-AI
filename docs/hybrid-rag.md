@@ -21,12 +21,11 @@ From `backend`:
 ```sh
 npm ci
 npx prisma generate
-npx prisma migrate deploy
 npm run ingest:knowledge
 npm start
 ```
 
-Use the existing PostgreSQL connection variables (`DATABASE_URL`, `DIRECT_URL`), JWT and `GEMINI_API_KEY`. Apply migration to a backup/staging database first. If the existing database is managed via Prisma db push rather than migrations, reconcile migration history before deploy; do not reset production. Migration marks legacy public documents NEEDS_REINDEX, keeping their data but excluding them from retrieval until reingested. Public source summaries are not inserted automatically; run ingestion with valid API credentials.
+Prepare the disposable development database as described in the [README](../README.md#local-development), or apply reviewed migrations to an existing database. Use the existing PostgreSQL connection variables (`DATABASE_URL`, `DIRECT_URL`), JWT and `GEMINI_API_KEY`. Apply migration to a backup/staging database first. If the existing database is managed via Prisma db push rather than migrations, reconcile migration history before deploy; do not reset production. Migration marks legacy public documents NEEDS_REINDEX, keeping their data but excluding them from retrieval until reingested. Public source summaries are not inserted automatically; run ingestion with valid API credentials.
 
 Optional backend environment variables:
 
@@ -74,8 +73,8 @@ RAG_INTEGRATION_TEST=1 npm test
 npm run eval:rag
 ```
 
-The evaluation runner compares semantic-only and hybrid retrieval expected-source Recall@5, citation match, exact-evidence rate and abstention cases. These are a small starter set, not statistical accuracy claims; expand the reviewed dataset and measure p95 latency/cost in staging. No live Gemini performance numbers are committed.
+The evaluation runner compares semantic-only and hybrid retrieval expected-source Recall@5, citation match, exact-evidence rate and abstention cases. These are a small starter set, not statistical accuracy claims; expand the reviewed dataset and measure p95 latency/cost in staging. The small December 29 live smoke test is summarized in [evaluation results](EVAL_RESULTS.md).
 
 Frontend: `npm run typecheck` and `npm run build` from frontend.
 
-Do not merge/deploy before checking the managed DB migration, worker connection, live Gemini embedding compatibility, official source ingestion and actual evaluation. Existing production billing and transaction processing are unchanged.
+Before deployment, verify migration compatibility, worker connectivity and source ingestion in a test environment.

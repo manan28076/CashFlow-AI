@@ -100,7 +100,6 @@ Return ONLY valid JSON.
 
     const rawResponse = await askGeminiStructured({
       contents,
-      jsonMode: true,
       temperature: 0,
     });
 

@@ -1,0 +1,15 @@
+# Installed dependencies and generated build output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

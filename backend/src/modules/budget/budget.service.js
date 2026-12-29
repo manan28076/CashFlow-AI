@@ -230,9 +230,7 @@ const deleteBudget = async (id, userId) => {
   await prisma.budget.delete({ where: { id } });
 };
 
-// -------------------------------------------------------------
 // Dedicated Month Overall Budget Service
-// -------------------------------------------------------------
 
 const getMonthlyBudgets = async (userId, month, year) => {
   const now = new Date();
