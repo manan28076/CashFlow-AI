@@ -1,9 +1,7 @@
 const { runAI } = require("./orchestrator");
 const { sqlAgent } = require("./agents/sql.agent");
-const { routerAgent } = require("./agents/router.agent");
 const { answerAgent } = require("./agents/answer.agent");
 const { unifiedAgent } = require("./agents/unified.agent");
-const { askGemini } = require("./services/gemini.service");
 const prisma = require("../../lib/prisma");
 const { executeHardenedSql } = require("./utils/sqlGuard");
 

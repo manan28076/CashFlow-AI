@@ -279,7 +279,7 @@ Provide the structured JSON summary with a title, a 2-3 sentence summary, and a 
       zodSchema: proactiveDigestSchema,
       userId,
     });
-  } catch (err) {
+  } catch {
     // Graceful fallback to deterministic phrasing if LLM is unavailable
     llmResult = {
       title: `Weekly Financial Summary (${weekKey})`,

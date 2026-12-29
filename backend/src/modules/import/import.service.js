@@ -1,4 +1,3 @@
-const crypto = require("crypto");
 const prisma = require("../../lib/prisma");
 const AppError = require("../../errors/AppError");
 const { parsePdfStatement } = require("./parsers/pdf.parser");
@@ -316,7 +315,6 @@ Return strictly valid JSON.
         try {
           const rawAiRes = await askGeminiStructured({
             contents: [{ role: "user", parts: [{ text: promptText }] }],
-            jsonMode: true,
             temperature: 0,
           });
           const aiArr = safeParseJSON(rawAiRes);
@@ -334,7 +332,7 @@ Return strictly valid JSON.
               }
             }
           }
-        } catch (e) {
+        } catch {
           // Graceful fallback to Other on any AI failure
         }
       })

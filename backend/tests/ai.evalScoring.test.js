@@ -12,7 +12,7 @@ const {
 
 const { formatDelta, compareRuns } = require("../evals/compare");
 
-describe("Phase 5: Evaluation Scoring & Comparison Engine", () => {
+describe("Evaluation Scoring & Comparison Engine", () => {
   describe("A. Value & Row Normalization", () => {
     it("should round numeric floats and parse numeric strings cleanly", () => {
       assert.equal(normalizeValue(123.456), 123.46);

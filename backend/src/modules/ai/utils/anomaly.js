@@ -12,9 +12,7 @@
 
 const { normalizeMerchant } = require("./normalizeMerchant");
 
-// ==========================================
 // NAMED CONSTANTS & THRESHOLDS (WITH RATIONALE)
-// ==========================================
 
 /**
  * Minimum history required per category before computing statistical anomalies.
@@ -51,9 +49,7 @@ const ZERO_VARIANCE_MULTIPLIER = 3.0;
  */
 const DUPLICATE_TIME_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-// ==========================================
 // PURE MATHEMATICAL FUNCTIONS
-// ==========================================
 
 /**
  * Compute the median of a numerical array.
@@ -103,9 +99,7 @@ const calculatePercentile = (sortedValues, p) => {
   return sortedValues[lower] * (1 - weight) + sortedValues[upper] * weight;
 };
 
-// ==========================================
 // CORE ANOMALY DETECTION ENGINE
-// ==========================================
 
 /**
  * Pure statistical anomaly detection per user per category.

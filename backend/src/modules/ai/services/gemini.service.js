@@ -302,19 +302,8 @@ const callGemini = async ({
   handleAIError(lastError);
 };
 
-/**
- * Legacy backwards-compatible helpers
- */
-const askGemini = async (prompt, userId) => {
-  const result = await callGemini({
-    agentName: "legacy_ask",
-    contents: prompt,
-    userId,
-  });
-  return result.text;
-};
-
-const askGeminiStructured = async ({ contents, jsonMode = true, temperature = 0, userId }) => {
+// Structured text helper used by the statement import parsers.
+const askGeminiStructured = async ({ contents, temperature = 0, userId }) => {
   const result = await callGemini({
     agentName: "legacy_structured",
     contents,
@@ -376,7 +365,6 @@ module.exports = {
   ai,
   callGemini,
   embedText,
-  askGemini,
   askGeminiStructured,
   calculateCost,
   logAiCall,

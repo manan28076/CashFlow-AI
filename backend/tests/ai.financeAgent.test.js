@@ -7,14 +7,12 @@ const {
   confirmPendingAction,
 } = require("../src/modules/ai/agents/finance.agent");
 
-describe("Phase 4B & 4E: Tool-Calling Finance Agent & Confirmation Engine", () => {
+describe("Tool-Calling Finance Agent & Confirmation Engine", () => {
   let testUser;
-  let testAccount;
-  let foodCategory;
   let attackerUser;
 
   before(async () => {
-    foodCategory = await prisma.category.upsert({
+    await prisma.category.upsert({
       where: { name: "Food" },
       update: {},
       create: { name: "Food" },
@@ -34,7 +32,7 @@ describe("Phase 4B & 4E: Tool-Calling Finance Agent & Confirmation Engine", () =
       },
     });
 
-    testAccount = await prisma.account.create({
+    await prisma.account.create({
       data: {
         name: "Agent HDFC",
         bankName: "HDFC",

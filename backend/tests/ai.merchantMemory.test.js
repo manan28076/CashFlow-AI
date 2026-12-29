@@ -6,7 +6,7 @@ const { categoryAgent } = require("../src/modules/ai/agents/category.agent");
 const { updateTransaction } = require("../src/modules/transaction/transaction.service");
 const geminiService = require("../src/modules/ai/services/gemini.service");
 
-describe("Phase 2: Merchant Memory & User Corrections", () => {
+describe("Merchant Memory & User Corrections", () => {
   let testUser;
   let testAccount;
   let foodCategory;

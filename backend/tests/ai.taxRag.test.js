@@ -9,7 +9,7 @@ const {
   searchTaxKnowledge,
 } = require("../src/modules/ai/services/taxRag.service");
 
-describe("Phase 8: India Tax Knowledge RAG Engine", () => {
+describe("India Tax Knowledge RAG Engine", () => {
   describe("A. Front-Matter Parsing", () => {
     it("should extract required metadata fields and clean body text", () => {
       const raw = `---

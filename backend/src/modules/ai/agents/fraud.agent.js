@@ -58,7 +58,7 @@ const fraudAgent = async (transactions, userId) => {
     if (result?.data?.reason) {
       explanation = result.data.reason;
     }
-  } catch (err) {
+  } catch {
     // If LLM call fails, graceful fallback to deterministic summary
     explanation = anomalyResult.flagged.map((f) => f.reason).join("; ");
   }

@@ -15,9 +15,7 @@
 const prisma = require("../../../lib/prisma");
 const { parse } = require("pgsql-ast-parser");
 
-// ==========================================
 // CONSTANTS & ALLOWLISTS
-// ==========================================
 
 const FORBIDDEN_KEYWORDS = [
   "insert",
@@ -151,7 +149,7 @@ const PROHIBITED_TABLE_PATTERNS = [
  * @param {string} [userId] - Optional, kept for backwards compatibility with existing callers
  * @returns {string} Cleaned, validated SQL string
  */
-const assertSafeSelect = (rawSql, userId) => {
+const assertSafeSelect = (rawSql, _userId) => {
   if (!rawSql || typeof rawSql !== "string") {
     throw new Error("SQL query must be a non-empty string.");
   }
