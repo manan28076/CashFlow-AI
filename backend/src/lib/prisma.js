@@ -1,7 +1,8 @@
 const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient({
-  log: ["query", "warn", "error"],
+  // Avoid leaking private document contents or query parameters through application logs.
+  log: [],
 });
 
 module.exports = prisma;

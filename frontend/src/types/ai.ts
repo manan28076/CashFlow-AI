@@ -67,4 +67,32 @@ export interface AgentResult {
   answer: string;
   steps: AgentStep[];
   pendingActions: PendingAiAction[];
+  sources?: RagSource[];
+  groundingStatus?: string;
+  verifiedData?: VerifiedRecord[];
+}
+
+export type RagMode = "auto" | "knowledge" | "documents" | "hybrid";
+export interface RagSource {
+  chunkId: string;
+  documentId: string;
+  title: string;
+  sourceUrl: string | null;
+  financialYear: string;
+  retrievedOn: string;
+  scope: "public" | "private";
+  quote: string;
+  context: string;
+  score: number;
+  chunkIndex: number;
+}
+export interface VerifiedRecord {tool: string; data: unknown}
+export interface KnowledgeDocument {
+  id: string;
+  title: string;
+  status: "PENDING" | "PROCESSING" | "READY" | "FAILED" | "NEEDS_REINDEX";
+  errorCode?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  _count: { chunks: number };
 }

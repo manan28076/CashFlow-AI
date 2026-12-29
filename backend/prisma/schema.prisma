@@ -29,6 +29,7 @@ model User {
   merchantRules         MerchantRule[]
   pendingAiActions      PendingAiAction[]
   notifications         Notification[]
+  knowledgeDocs          KnowledgeDoc[]
 }
 
 model SubscriptionPayment {
@@ -205,15 +206,28 @@ model Notification {
 }
 
 model KnowledgeDoc {
-  id            String           @id @default(cuid())
-  title         String
-  sourceUrl     String
-  financialYear String
-  retrievedOn   DateTime
-  contentHash   String           @unique
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  chunks        KnowledgeChunk[]
+  id             String           @id @default(cuid())
+  title          String
+  sourceUrl      String
+  financialYear  String
+  retrievedOn    DateTime
+  contentHash    String
+  scopeKey       String           @default("public")
+  kind           String           @default("PUBLIC")
+  topic          String           @default("tax")
+  ownerId        String?
+  owner          User?            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  status         String           @default("NEEDS_REINDEX")
+  embeddingModel String?
+  rawText        String?
+  errorCode      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  chunks         KnowledgeChunk[]
+
+  @@unique([scopeKey, contentHash])
+  @@index([scopeKey, status, topic, financialYear])
+  @@index([ownerId, status])
 }
 
 model KnowledgeChunk {

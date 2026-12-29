@@ -31,12 +31,13 @@ const metricsQuerySchema = z.object({
 });
 
 const agentQuerySchema = z.object({
-  message: z.string().min(1, "message is required"),
+  message: z.string().min(1, "message is required").max(3000),
+  mode: z.enum(["auto","knowledge","documents","hybrid"]).default("auto"),
   conversationHistory: z
     .array(
       z.object({
         role: z.enum(["user", "assistant", "model"]),
-        text: z.string(),
+        text: z.string().max(12000),
       })
     )
     .max(10)

@@ -33,6 +33,7 @@ app.use("/api/transactions", transactionRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/budgets", budgetRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/knowledge", require("./src/modules/knowledge/knowledge.routes"));
 app.use("/api/categories", categoryRoutes);
 app.use("/api/import", importRoutes);
 app.use("/api/payment", paymentRoutes);

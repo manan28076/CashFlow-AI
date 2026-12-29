@@ -1,6 +1,6 @@
 import api from "./api";
 import type { ApiResponse } from "../types/api";
-import type { ChatResult, AgentResult } from "../types/ai";
+import type { ChatResult, AgentResult, RagMode, KnowledgeDocument } from "../types/ai";
 
 export const aiService = {
   chat: async (message: string) => {
@@ -12,19 +12,39 @@ export const aiService = {
 
   agent: async (
     message: string,
-    conversationHistory?: Array<{ role: "user" | "assistant" | "model"; text: string }>
+    conversationHistory?: Array<{ role: "user" | "assistant" | "model"; text: string }>,
+    mode: RagMode = "auto"
   ) => {
     const res = await api.post<ApiResponse<AgentResult>>(
       "/ai/agent",
       {
         message,
         conversationHistory,
+        mode,
       },
-      { timeout: 60000 }
+      { timeout: 120000 }
     );
     return res.data.data;
   },
 
+  listDocuments: async () => {
+    const res = await api.get<ApiResponse<KnowledgeDocument[]>>("/knowledge/documents");
+    return res.data.data;
+  },
+  uploadDocument: async (file: File) => {
+    const data = new FormData();
+    data.append("document", file);
+    data.append("consent", "true");
+    const res = await api.post<ApiResponse<KnowledgeDocument>>("/knowledge/documents", data, { headers: {"Content-Type":"multipart/form-data"}, timeout: 120000 });
+    return res.data.data;
+  },
+  removeDocument: async (id: string) => {
+    await api.delete("/knowledge/documents/" + encodeURIComponent(id));
+  },
+  retryDocument: async (id: string) => {
+    const res = await api.post<ApiResponse<KnowledgeDocument>>("/knowledge/documents/" + encodeURIComponent(id) + "/retry", {}, {timeout:120000});
+    return res.data.data;
+  },
   confirmAction: async (actionId: string, cancel = false) => {
     const res = await api.post<
       ApiResponse<{ success: boolean; status: string; message: string; result?: unknown }>

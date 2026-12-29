@@ -13,6 +13,7 @@
  */
 
 const prisma = require("../../../lib/prisma");
+const { parse } = require("pgsql-ast-parser");
 
 // ==========================================
 // CONSTANTS & ALLOWLISTS
@@ -217,6 +218,34 @@ const assertSafeSelect = (rawSql, userId) => {
     }
   }
 
+  // Inspect the parsed SQL as well as the original checks. Regex-only FROM/JOIN checks
+  // miss comma joins, schema qualifiers and nested queries. Do not expose private documents.
+  let tree;
+  try { tree=parse(cleaned); } catch { throw new Error("Unsupported or invalid SELECT syntax"); }
+  if(tree.length!==1 || !["select","with","union","union all"].includes(tree[0].type)) {
+    throw new Error("Only a single parsed SELECT is allowed");
+  }
+  const shadowed = new Set(["Account","account","accounts","Transaction","transaction","transactions","Budget","budget","budgets","MonthlyBudget","monthlybudget","monthlybudgets","Category","category","categories"]);
+  function walk(node,ctes=new Set()) {
+    if(!node || typeof node!=="object")return;
+    if(Array.isArray(node)){node.forEach(n=>walk(n,ctes));return;}
+    if(node.type==="with") {
+      const local=new Set(ctes);
+      for(const binding of node.bind||[]) {
+        if(!binding.alias?.name||!["select","with","union","union all"].includes(binding.statement?.type))throw new Error("Only read-only CTEs are allowed");
+        walk(binding.statement,local);
+        local.add(binding.alias.name);
+      }
+      return walk(node.in,local);
+    }
+    if(node.type==="table" && (node.name?.schema || !shadowed.has(node.name?.name) && !ctes.has(node.name?.name))) {
+      throw new Error("Access to a non-scoped table or schema is not allowed");
+    }
+    if(node.type==="call" && (node.function?.schema||!ALLOWED_FUNCTIONS.has(node.function?.name?.toLowerCase())))throw new Error("Function call not allowed");
+    if(node.type==="cast" && (node.to?.schema || !["numeric","decimal","float","float4","float8","real","double precision","integer","int","int4","int8","bigint","smallint","text","varchar","character varying","date","timestamp","timestamptz","timestamp without time zone","timestamp with time zone","interval","boolean"].includes(node.to?.name?.toLowerCase())))throw new Error("Cast type not allowed");
+    Object.values(node).forEach(n=>walk(n,ctes));
+  }
+  walk(tree);
   return cleaned;
 };
 
@@ -280,6 +309,7 @@ const executeHardenedSql = async (rawSql, userId, txClient = prisma) => {
   const scopedSql = buildScopedSql(validated);
 
   const rows = await txClient.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
     await tx.$executeRawUnsafe(`SET LOCAL statement_timeout = '5000ms'`);
     return await tx.$queryRawUnsafe(scopedSql, userId);
   });
